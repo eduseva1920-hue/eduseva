@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% block title %}Study Material Engine — EduSeva{% endblock %}
+{% block page_title %}Study Material Engine{% endblock %}
+{% block breadcrumb %}Study Material{% endblock %}
+{% block content_class %}no-padding{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+#pageContent { padding: 0 !important; height: calc(100vh - 56px); overflow: hidden; display: flex; flex-direction: column; }
+.sm-app { display: flex; flex-direction: column; flex: 1; overflow: hidden; font-family: 'Inter','Segoe UI',sans-serif; background: #0f172a; color: #e2e8f0; }
+.header { background: linear-gradient(135deg,#1e3a5f,#2563eb); padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 20px rgba(0,0,0,.3); flex-shrink: 0; flex-wrap: wrap; gap: 8px; }
+.header h1 { font-size: 1rem; font-weight: 700; color: #fff; margin: 0; }
+.header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.style-selector { display: flex; align-items: center; gap: 8px; }
+.style-selector label { font-size: .78rem; font-weight: 600; color: rgba(255,255,255,.8); white-space: nowrap; }
+.style-select-wrap { position: relative; }
+.style-select-wrap select { appearance: none; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); color: #fff; padding: 6px 28px 6px 10px; border-radius: 8px; font-size: .8rem; font-weight: 600; cursor: pointer; min-width: 160px; }
+.style-select-wrap select:focus { outline: none; border-color: #93c5fd; }
+.style-select-wrap select option { background: #1e293b; color: #e2e8f0; }
+.style-select-wrap::after { content:"▾"; position:absolute; right:8px; top:50%; transform:translateY(-50%); color:rgba(255,255,255,.6); font-size:.75rem; pointer-events:none; }
+.style-badge { display:inline-flex; align-items:center; gap:5px; background:rgba(16,185,129,.2); border:1px solid rgba(16,185,129,.4); color:#6ee7b7; padding:3px 8px; border-radius:20px; font-size:.7rem; font-weight:600; white-space:nowrap; }
+.style-badge .dot { width:6px; height:6px; border-radius:50%; background:#10b981; animation:pulse-dot 2s infinite; }
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:.4} }
+.btn { padding:7px 14px; border:none; border-radius:8px; font-size:.82rem; font-weight:600; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:5px; color:#fff; }
+.btn:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,.3); }
+.btn:active { transform:none; }
+.btn:disabled { opacity:.5; cursor:not-allowed; transform:none !important; }
+.btn-green { background:#10b981; } .btn-green:hover { background:#059669; }
+.btn-purple { background:#6366f1; } .btn-purple:hover { background:#4f46e5; }
+.btn-blue { background:#2563eb; } .btn-blue:hover { background:#1d4ed8; }
+.btn-red { background:#ef4444; } .btn-red:hover { background:#dc2626; }
+.btn-amber { background:#f59e0b; color:#000; } .btn-amber:hover { background:#d97706; }
+.btn-full { width:100%; padding:10px; font-size:.88rem; border-radius:10px; justify-content:center; }
+.btn-sm { padding:4px 9px; font-size:.72rem; }
+.btn-remove { background:none; border:none; color:#f87171; cursor:pointer; font-size:.85rem; padding:2px 6px; border-radius:4px; }
+.btn-remove:hover { background:rgba(248,113,113,.15); }
+.tabs { display:flex; gap:0; margin-bottom:12px; background:#0f172a; border-radius:10px; padding:3px; border:1px solid #334155; }
+.tab { flex:1; text-align:center; padding:7px; border-radius:8px; font-size:.78rem; font-weight:600; cursor:pointer; color:#94a3b8; transition:all .2s; border:none; background:none; }
+.tab.active { background:#2563eb; color:#fff; }
+.sm-main { display:flex; flex:1; overflow:hidden; }
+.panel-left { width:310px; background:#1e293b; border-right:1px solid #334155; display:flex; flex-direction:column; flex-shrink:0; }
+.panel-left-scroll { flex:1; overflow-y:auto; padding:12px; }
+.panel-center { flex:1; display:flex; flex-direction:column; background:#0f172a; min-width:0; }
+.panel-right { width:260px; background:#1e293b; border-left:1px solid #334155; display:flex; flex-direction:column; flex-shrink:0; }
+.section-card { background:#0f172a; border:1px solid #334155; border-radius:12px; padding:13px; margin-bottom:12px; }
+.section-card h3 { font-size:.75rem; text-transform:uppercase; letter-spacing:1px; color:#94a3b8; margin:0 0 10px; display:flex; align-items:center; justify-content:space-between; }
+.panel-header { padding:10px 18px; border-bottom:1px solid #334155; font-weight:600; font-size:.82rem; color:#94a3b8; display:flex; justify-content:space-between; align-items:center; flex-shrink:0; background:#1e293b; }
+textarea.html-input, textarea.keys-input { width:100%; background:#1e293b; border:1px solid #475569; border-radius:8px; color:#e2e8f0; font-family:'Consolas',monospace; font-size:.8rem; padding:10px; resize:vertical; line-height:1.5; }
+textarea.html-input { height:160px; }
+textarea.keys-input { height:68px; }
+textarea:focus { outline:none; border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.2); }
+textarea::placeholder { color:#64748b; }
+.hint { font-size:.7rem; color:#64748b; margin-top:4px; display:block; }
+input[type="file"] { width:100%; font-size:.82rem; margin-bottom:8px; color:#94a3b8; }
+.col-toggle { display:flex; margin:10px 0; background:#1e293b; border-radius:10px; padding:3px; border:1px solid #334155; }
+.col-toggle label { flex:1; text-align:center; padding:6px; border-radius:8px; font-size:.78rem; font-weight:600; cursor:pointer; color:#94a3b8; transition:all .2s; }
+.col-toggle input[type="radio"] { display:none; }
+.col-toggle input[type="radio"]:checked + span { background:#2563eb; color:#fff; display:block; padding:6px; border-radius:8px; margin:-6px; }
+.blocks-list { list-style:none; max-height:220px; overflow-y:auto; padding:0; margin:0; }
+.block-item { background:#1e293b; border:1px solid #334155; border-radius:8px; padding:8px 10px; margin-bottom:6px; display:flex; align-items:center; justify-content:space-between; font-size:.78rem; }
+.block-info { display:flex; align-items:center; gap:6px; }
+.block-num { background:#2563eb; color:#fff; width:22px; height:22px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:.68rem; font-weight:700; }
+.block-tag { font-size:.68rem; padding:2px 6px; border-radius:4px; font-weight:600; }
+.block-tag.c2 { background:#1e3a5f; color:#93c5fd; }
+.block-tag.c1 { background:#164e3a; color:#6ee7b7; }
+.block-tag.api { background:#4c1d95; color:#c4b5fd; }
+.block-preview { color:#64748b; font-size:.68rem; max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pdf-item { background:#1e293b; border:1px solid #334155; border-radius:8px; padding:10px; margin-bottom:8px; }
+.pdf-name { font-weight:500; font-size:.8rem; color:#93c5fd; margin-bottom:6px; word-break:break-all; }
+.pdf-options { display:flex; gap:12px; font-size:.75rem; margin-bottom:6px; }
+.pdf-options label { display:flex; align-items:center; gap:4px; cursor:pointer; color:#cbd5e1; }
+.badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:.7rem; font-weight:600; }
+.badge-pending { background:#fef3c7; color:#92400e; }
+.badge-processing { background:#dbeafe; color:#1e40af; }
+.badge-done { background:#d1fae5; color:#065f46; }
+.badge-error { background:#fee2e2; color:#991b1b; }
+.spinner { display:inline-block; width:10px; height:10px; border:2px solid rgba(0,0,0,.1); border-top-color:#1e40af; border-radius:50%; animation:spin .8s linear infinite; vertical-align:middle; margin-right:4px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.preview-frame {
+  flex: 1;
+  background: #2c2c2c;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: auto;
+  padding: 0;
+}
+.preview-frame iframe {
+  /* 210mm at 96dpi ≈ 794px, add a bit for scrollbar breathing room */
+  min-width: 820px;
+  width: 820px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  flex-shrink: 0;
+}
+.raw-output { flex:1; width:100%; background:#0f172a; color:#a5f3fc; border:none; padding:14px; font-family:'Consolas',monospace; font-size:.78rem; resize:none; line-height:1.5; }
+.raw-output:focus { outline:none; }
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); color:#fff; padding:12px 24px; border-radius:10px; font-weight:600; font-size:.85rem; box-shadow:0 8px 24px rgba(0,0,0,.4); transition:transform .3s ease; z-index:9999; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+.badge-count { background:#2563eb; color:#fff; font-size:.65rem; padding:1px 7px; border-radius:10px; font-weight:700; }
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:#475569; border-radius:3px; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+.divider { border:none; border-top:1px solid #334155; margin:12px 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sm-app study-material-app" style="padding:0; max-width:100%; width:100%; margin:0;">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>📚 Study Material Builder</h1>
+    <div class="header-actions">
+      <div class="style-selector">
+        <label for="styleSelect">🎨 CSS Style:</label>
+        <div class="style-select-wrap">
+          <select id="styleSelect" onchange="onStyleChange()">
+            <option value="style-1">📘 Style 1 — Classic</option>
+            <option value="style-2">📙 Style 2 — Enhanced</option>
+            <option value="style-3">📝 Style 3 — Exam Paper</option>
+            <option value="style-4">📄 Style 4 — Final PDF</option>
+            <option value="style-5">📗 Style 5 — Hindi Green 2-Col Book</option>
+          </select>
+        </div>
+        <button class="btn btn-purple btn-sm" onclick="toggleCssEditor()" title="Edit CSS"><span style="font-size:1.1em;">✏</span></button>
+        <button class="btn btn-green btn-sm" onclick="addNewTemplate()" title="Add New CSS Template"><span style="font-size:1.1em;">➕</span></button>
+        <span id="styleLabel" class="style-badge"><span class="dot"></span> Style 1 — Classic</span>
+        <span id="pageCountBadge" class="style-badge" style="background:rgba(59,130,246,0.22);border-color:rgba(96,165,250,0.45);color:#93c5fd;" title="Total A4 Pages in Document">📄 0 Pages</span>
+      </div>
+      <div class="style-selector" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <input type="text" id="instName" value="QSIR?" onchange="rebuildOutput()" style="padding:4px 8px;border-radius:4px;font-size:12px;width:115px;border:1px solid #475569;background:#1e293b;color:#fff;" placeholder="Institute / Badge">
+        <input type="text" id="examName" value="HINDI CH-01" onchange="rebuildOutput()" style="padding:4px 8px;border-radius:4px;font-size:12px;width:95px;border:1px solid #475569;background:#1e293b;color:#fff;" placeholder="Exam Name">
+        <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;color:#cbd5e1;cursor:pointer;" title="Show Header and Footer on Every Page">
+          <input type="checkbox" id="printHeaderFooter" checked onchange="rebuildOutput()"> Header/Footer
+        </label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;color:#6ee7b7;font-weight:600;cursor:pointer;" title="Auto-pack Left Column then Right Column completely before starting a new page">
+          <input type="checkbox" id="autoPack2Col" checked onchange="rebuildOutput()"> Auto 2-Col Pack
+        </label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;color:#93c5fd;font-weight:600;cursor:pointer;" title="Stretch both columns End-to-End from top line to bottom footer (justify-content: space-between)">
+          <input type="checkbox" id="colStretch" checked onchange="rebuildOutput()"> End-to-End Fit
+        </label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:.74rem;color:#fcd34d;font-weight:600;cursor:pointer;" title="Automatically tighten spacing slightly if the last page has only a few orphan lines">
+          <input type="checkbox" id="smartLastPageFit" checked onchange="rebuildOutput()"> Smart Last-Page
+        </label>
+        <div style="display:flex;align-items:center;gap:4px;background:#1e293b;border:1px solid #475569;border-radius:4px;padding:2px 6px;" title="Adjust Paper Font Size (0.5px precision)">
+          <span style="font-size:12px;color:#cbd5e1;">Font:</span>
+          <button class="btn btn-sm" style="padding:2px 6px;background:#334155;color:#fff;font-size:12px;" onclick="changeFontSize(-0.5)">-</button>
+          <span id="fontSizeLabel" style="font-size:12px;color:#fff;min-width:38px;text-align:center;font-family:monospace;">13.5px</span>
+          <button class="btn btn-sm" style="padding:2px 6px;background:#334155;color:#fff;font-size:12px;" onclick="changeFontSize(0.5)">+</button>
+        </div>
+      </div>
+      <button class="btn btn-red" onclick="clearAll()">🗑 Clear All</button>
+      <button class="btn btn-purple" onclick="copyHtml()">📋 Copy HTML</button>
+      <button class="btn btn-green" onclick="printHtml()">🖨 Print</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="sm-main">
+    <!-- LEFT PANEL -->
+    <div class="panel-left">
+      <div class="panel-left-scroll">
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('paste')">📝 Paste HTML</button>
+          <button class="tab" onclick="switchTab('pdf')">📄 PDF + API</button>
+          <button class="tab" onclick="switchTab('puter')">🤖 Browser AI</button>
+        </div>
+
+        <!-- TAB 1: PASTE HTML -->
+        <div id="tab-paste" class="tab-content active">
+          <div class="section-card">
+            <h3>Paste Generated HTML</h3>
+            <textarea id="htmlInput" class="html-input" placeholder="Paste your AI-generated HTML here..."></textarea>
+            <div class="col-toggle">
+              <label><input type="radio" name="pasteCol" value="2-col" checked><span>📰 2-Column</span></label>
+              <label><input type="radio" name="pasteCol" value="1-col"><span>📄 1-Column</span></label>
+            </div>
+            <button class="btn btn-blue btn-full" onclick="addPastedBlock()">➕ Add to Document</button>
+            <button class="btn btn-green btn-full" style="margin-top:8px;" onclick="loadHindiCh1Sample()">📗 Load Hindi Ch-1 (7-Page Book)</button>
+          </div>
+        </div>
+
+        <!-- TAB 2: PDF + API -->
+        <div id="tab-pdf" class="tab-content">
+          <div class="section-card">
+            <h3>API Keys</h3>
+            <textarea id="apiKeysInput" class="keys-input" placeholder="Paste Gemini API Keys...&#10;One per line (saved in your browser)"></textarea>
+            <span class="hint">Keys rotate automatically on rate-limit</span>
+          </div>
+          <div class="section-card">
+            <h3>Upload PDFs</h3>
+            <input type="file" id="pdfUpload" multiple accept=".pdf">
+            <div id="pdfList"></div>
+          </div>
+          <button class="btn btn-blue btn-full" id="btnProcess" onclick="processAllPdfs()">▶ Process All PDFs</button>
+        </div>
+
+        <!-- TAB 3: BROWSER AI -->
+        <div id="tab-puter" class="tab-content">
+          <div class="section-card" style="background:linear-gradient(135deg,#4c1d95,#6366f1);border-color:#7c3aed;">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+              <span style="font-size:2rem;background:rgba(255,255,255,.15);width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;">🤖</span>
+              <div>
+                <strong style="font-size:1rem;color:#fff;">Browser AI</strong>
+                <span style="display:block;font-size:.72rem;color:rgba(255,255,255,.75);margin-top:2px;">No Backend Needed • Direct API Call</span>
+              </div>
+            </div>
+            <p style="font-size:.78rem;color:rgba(255,255,255,.85);margin:0;line-height:1.5;">Calls Gemini API <b style="color:#fbbf24;">directly from browser</b> via Google AI Studio. No Python server needed.</p>
+          </div>
+          <div class="section-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h3 style="margin:0;">Gemini API Keys Manager</h3>
+              <button class="btn btn-blue" onclick="addNewGeminiKeyUi()" style="padding:4px 10px;font-size:.75rem;border-radius:4px;">+ Add Key</button>
+            </div>
+            <div id="geminiKeysContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <span class="hint" style="margin-top:10px;display:block;">Keys auto-rotate if rate limited. Add unlimited keys!</span>
+          </div>
+          <div class="section-card">
+            <h3>AI Model</h3>
+            <div class="style-select-wrap">
+              <select id="puterModelSelect" style="width:100%;background:#1e293b;">
+                <optgroup label="⭐ Gemini Models">
+                  <option value="gemini-3.8-flash" selected>⚡ Gemini 3.8 Flash (Latest & Recommended, Free)</option>
+                  <option value="gemini-3.6-flash">🚀 Gemini 3.6 Flash (Fast & Stable, Free)</option>
+                  <option value="gemini-3.5-flash">✨ Gemini 3.5 Flash (Free Tier)</option>
+                  <option value="gemini-3.5-flash-lite">💡 Gemini 3.5 Flash Lite (Ultra Fast, Free)</option>
+                  <option value="gemini-flash-latest">🔄 Gemini Flash Latest (Auto-updating)</option>
+                </optgroup>
+              </select>
+            </div>
+            <span class="hint">Gemini 3.8 Flash recommended for best speed and accuracy</span>
+          </div>
+          <div class="section-card">
+            <h3>Upload PDFs</h3>
+            <input type="file" id="puterPdfUpload" multiple accept=".pdf">
+            <div id="puterPdfList"></div>
+          </div>
+          <button class="btn btn-full" id="btnPuterProcess" onclick="processAllPuterPdfs()" style="background:linear-gradient(135deg,#6366f1,#7c3aed);box-shadow:0 3px 12px rgba(99,102,241,.35);">🚀 Process with Browser AI</button>
+        </div>
+
+        <hr class="divider">
+        <div class="section-card">
+          <h3>Added Blocks <span id="blockCount" class="badge-count">0</span></h3>
+          <ul id="blocksList" class="blocks-list"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER PANEL -->
+    <div class="panel-center">
+      <div class="panel-header"><span>👁 Live Preview</span></div>
+      <div class="preview-frame"><iframe id="previewFrame" title="Preview"></iframe></div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="panel-right">
+      <div class="panel-header">
+        <span>🔤 Raw HTML</span>
+        <button class="btn btn-purple btn-sm" onclick="copyHtml()">📋 Copy</button>
+      </div>
+      <textarea id="rawOutput" class="raw-output" readonly placeholder="Final HTML output..."></textarea>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast">Message</div>
+
+<!-- CSS EDITOR MODAL -->
+<div id="cssModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);z-index:9998;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+  <div style="background:#1e293b;width:80%;max-width:800px;height:80%;border-radius:12px;display:flex;flex-direction:column;border:1px solid #334155;box-shadow:0 10px 40px rgba(0,0,0,.5);">
+    <div style="padding:15px 20px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;color:#e2e8f0;font-size:1rem;">✏ Live CSS Editor</h3>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-blue btn-sm" onclick="uploadCss()">📤 Upload CSS</button>
+        <button class="btn btn-purple btn-sm" onclick="backupCss()">💾 Backup CSS</button>
+        <button class="btn btn-amber btn-sm" onclick="restoreCss()">📂 Restore CSS</button>
+        <button class="btn btn-green btn-sm" onclick="saveAndApplyCss()">✅ Save &amp; Apply</button>
+        <button class="btn btn-red btn-sm" onclick="closeCssEditor()">✕ Close</button>
+      </div>
+    </div>
+    <textarea id="cssEditorText" style="flex:1;background:#0f172a;color:#a5f3fc;border:none;padding:15px;font-family:'Consolas',monospace;font-size:13px;resize:none;outline:none;line-height:1.5;"></textarea>
+    <div style="padding:10px 20px;border-top:1px solid #334155;font-size:.75rem;color:#94a3b8;background:#0f172a;border-radius:0 0 12px 12px;">
+      Editing changes the CSS for the current template only in this session.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const el = document.getElementById('apiKeysInput');
+    if (!el) return;
+    const saved = localStorage.getItem('eduseva_sm_gemini_keys');
+    if (saved) el.value = saved;
+    el.addEventListener('input', () => localStorage.setItem('eduseva_sm_gemini_keys', el.value));
+  })();
+</script>
+<script src="/study-material/app/app.js"></script>
+{% endblock %}

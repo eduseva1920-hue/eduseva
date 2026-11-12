@@ -1,0 +1,857 @@
+{% extends "base.html" %}
+{% block title %}EduSeva — Batch PDF → JSON{% endblock %}
+{% block page_title %}Batch PDF → JSON{% endblock %}
+{% block breadcrumb %}Tools › Batch Processor{% endblock %}
+
+{% block head_extra %}
+<style>
+    .batch-app { max-width: 960px; margin: 0 auto; padding: 24px 20px; display: flex; flex-direction: column; gap: 20px; }
+
+    /* ── Input Card ── */
+    .batch-card {
+        background: var(--surface); border-radius: 14px; border: 1px solid var(--border);
+        padding: 24px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .batch-card-title {
+        font-size: 15px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px;
+    }
+    .batch-card-title .material-symbols-rounded { font-size: 22px; color: var(--primary); }
+
+    /* ── Tabs ── */
+    .batch-tabs { display: flex; gap: 4px; background: var(--bg); border-radius: 10px; padding: 4px; }
+    .batch-tab {
+        flex: 1; padding: 10px 16px; border: none; background: transparent; border-radius: 8px;
+        font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all .2s;
+        display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .batch-tab.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    .batch-tab .material-symbols-rounded { font-size: 18px; }
+
+    /* ── Directory Input ── */
+    .batch-dir-input {
+        display: flex; gap: 10px; align-items: center;
+    }
+    .batch-dir-input input {
+        flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px;
+        font-size: 13px; background: var(--bg); color: var(--text); font-family: 'Inter', monospace;
+    }
+    .batch-dir-input input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+
+    /* ── File Drop ── */
+    .batch-drop {
+        border: 2px dashed var(--border); border-radius: 12px; padding: 40px 20px;
+        text-align: center; cursor: pointer; transition: all .2s; background: var(--bg);
+    }
+    .batch-drop:hover, .batch-drop.dragover { border-color: var(--primary); background: rgba(99,102,241,.04); }
+    .batch-drop .material-symbols-rounded { font-size: 40px; color: var(--text-muted); margin-bottom: 8px; }
+    .batch-drop p { font-size: 13px; color: var(--text-muted); margin: 4px 0; }
+    .batch-drop-count { font-size: 12px; font-weight: 600; color: var(--primary); margin-top: 8px; }
+
+    /* ── File List ── */
+    .batch-file-list {
+        max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+        background: var(--bg); border-radius: 10px; padding: 8px;
+    }
+    .batch-file-item {
+        display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px;
+        font-size: 12px; color: var(--text); background: var(--surface);
+    }
+    .batch-file-item .material-symbols-rounded { font-size: 16px; }
+
+    /* ── Settings Row ── */
+    .batch-settings {
+        display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+    }
+    .batch-setting { display: flex; flex-direction: column; gap: 4px; }
+    .batch-setting label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
+    .batch-setting select, .batch-setting input[type="number"] {
+        padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
+        background: var(--bg); color: var(--text);
+    }
+
+    /* ── Action Button ── */
+    .batch-start-btn {
+        width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700;
+        background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff;
+        cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .batch-start-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(99,102,241,.3); }
+    .batch-start-btn:disabled { opacity: .5; pointer-events: none; transform: none; }
+    .batch-start-btn .material-symbols-rounded { font-size: 20px; }
+
+    /* ── Progress Section ── */
+    .batch-progress { display: none; }
+    .batch-progress.active { display: flex; flex-direction: column; gap: 14px; }
+
+    .batch-progress-header { display: flex; justify-content: space-between; align-items: center; }
+    .batch-progress-stats { display: flex; gap: 16px; }
+    .batch-stat { text-align: center; }
+    .batch-stat-value { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .batch-stat-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+
+    .batch-progress-bar { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+    .batch-progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 4px; transition: width .3s ease; width: 0%; }
+
+    /* ── File Progress Items ── */
+    .batch-progress-list { display: flex; flex-direction: column; gap: 6px; max-height: 400px; overflow-y: auto; }
+    .batch-progress-item {
+        display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px;
+        background: var(--bg); font-size: 13px; transition: all .2s;
+    }
+    .batch-progress-item.processing { background: rgba(99,102,241,.08); border-left: 3px solid var(--primary); }
+    .batch-progress-item.done { background: rgba(34,197,94,.06); }
+    .batch-progress-item.failed { background: rgba(239,68,68,.06); }
+    .batch-progress-item .status-icon { font-size: 20px; flex-shrink: 0; }
+    .batch-progress-item .status-icon.queued { color: var(--text-muted); }
+    .batch-progress-item .status-icon.processing { color: var(--primary); animation: spin 1s linear infinite; }
+    .batch-progress-item .status-icon.done { color: #22c55e; }
+    .batch-progress-item .status-icon.failed { color: #ef4444; }
+    .batch-progress-item .file-name { flex: 1; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .batch-progress-item .file-meta { font-size: 12px; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+    .batch-progress-item .copy-btn {
+        padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface);
+        font-size: 11px; font-weight: 600; cursor: pointer; color: var(--text); display: flex; align-items: center; gap: 4px;
+    }
+    .batch-progress-item .copy-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Results Footer ── */
+    .batch-results-footer {
+        display: none; flex-wrap: wrap; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .batch-results-footer.active { display: flex; }
+    .batch-results-btn {
+        padding: 10px 18px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+        font-size: 13px; font-weight: 600; cursor: pointer; color: var(--text); display: flex; align-items: center; gap: 6px;
+        transition: all .15s;
+    }
+    .batch-results-btn:hover { border-color: var(--primary); color: var(--primary); background: rgba(99,102,241,.04); }
+    .batch-results-btn .material-symbols-rounded { font-size: 18px; }
+    .batch-results-btn.primary {
+        background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .batch-results-btn.primary:hover { opacity: .9; }
+
+    /* ── Split Layout & Real-time Logs ── */
+    .batch-split-layout {
+        display: flex; gap: 20px; align-items: stretch;
+    }
+    .batch-left-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .batch-right-col { flex: 1; min-width: 0; }
+    .batch-terminal {
+        background: #0f172a; color: #a5b4fc; font-family: 'Consolas', monospace; font-size: 11px;
+        padding: 12px; border-radius: 8px; flex: 1; overflow-y: auto; max-height: 250px;
+        display: flex; flex-direction: column; gap: 4px;
+    }
+    .batch-log-item { word-break: break-all; }
+    .batch-log-time { color: #64748b; margin-right: 6px; }
+    .batch-json-preview {
+        background: #0f172a; color: #e2e8f0; font-family: 'Consolas', monospace; font-size: 12px;
+        padding: 14px; border-radius: 8px; flex: 1; overflow-y: auto; max-height: 650px;
+        white-space: pre-wrap; word-break: break-all;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 1024px) {
+        .batch-split-layout { flex-direction: column; }
+        .batch-right-col { max-height: 500px; }
+    }
+    @media (max-width: 640px) {
+        .batch-settings { grid-template-columns: 1fr; }
+        .batch-progress-stats { flex-direction: column; gap: 6px; }
+    }
+
+    /* ── System Instruction Collapse ── */
+    .batch-collapse-toggle {
+        width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
+        background: var(--bg); color: var(--text); font-size: 13px; font-weight: 600;
+        cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all .2s;
+    }
+    .batch-collapse-toggle:hover { border-color: var(--primary); }
+    .batch-collapse-toggle .toggle-arrow { margin-left: auto; transition: transform .2s; }
+    .batch-collapse-toggle.open .toggle-arrow { transform: rotate(180deg); }
+    .batch-badge {
+        font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+        background: rgba(34,197,94,.12); color: #22c55e; text-transform: uppercase; letter-spacing: .3px;
+    }
+    .batch-collapse-body {
+        margin-top: 8px; padding: 14px; background: var(--bg); border-radius: 10px;
+        border: 1px solid var(--border);
+    }
+    .batch-prompt-btn {
+        padding: 6px 14px; border: 1px solid var(--border); border-radius: 8px;
+        background: var(--surface); color: var(--text-muted); font-size: 12px; font-weight: 600;
+        cursor: pointer; transition: all .15s;
+    }
+    .batch-prompt-btn.active { border-color: var(--primary); color: var(--primary); background: rgba(99,102,241,.06); }
+    .batch-prompt-btn:hover { border-color: var(--primary); }
+    .batch-sys-textarea {
+        width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+        font-size: 12px; font-family: 'Consolas', 'Monaco', monospace; line-height: 1.5;
+        background: var(--surface); color: var(--text); resize: vertical; box-sizing: border-box;
+    }
+    .batch-sys-textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12); }
+    .batch-sys-textarea.small { font-family: 'Inter', sans-serif; font-size: 13px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="batch-app">
+
+    <!-- ═══ Input Card ═══ -->
+    <div class="batch-card fade-in" id="inputCard">
+        <div class="batch-card-title">
+            <span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1;">batch_prediction</span>
+            Batch PDF → JSON Processor
+        </div>
+
+        <!-- Tab switcher -->
+        <div class="batch-tabs">
+            <button class="batch-tab active" data-tab="upload" type="button">
+                <span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1;">upload_file</span>
+                Upload Files
+            </button>
+            <button class="batch-tab" data-tab="directory" type="button">
+                <span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1;">folder_open</span>
+                Server Directory
+            </button>
+        </div>
+
+        <!-- Directory Mode -->
+        <div id="dirMode" style="display:none;">
+            <div class="batch-dir-input">
+                <input type="text" id="dirPath" placeholder="Enter server directory path containing PDFs/MD/TXT files" spellcheck="false">
+                <button class="batch-results-btn" type="button" id="scanBtn" style="white-space:nowrap;">
+                    <span class="material-symbols-rounded" style="font-size:16px;">search</span>
+                    Scan
+                </button>
+            </div>
+            <div id="dirFileList" class="batch-file-list" style="display:none;"></div>
+        </div>
+
+        <!-- Upload Mode -->
+        <div id="uploadMode">
+            <div class="batch-drop" id="dropZone">
+                <span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1;">cloud_upload</span>
+                <p><strong>Drop PDF, MD, or TXT files here</strong> or click to browse</p>
+                <p>Multiple files supported (.pdf, .md, .txt, .markdown)</p>
+                <div class="batch-drop-count" id="uploadCount"></div>
+                <input type="file" id="fileInput" accept=".pdf,.md,.txt,.markdown" multiple style="display:none;">
+            </div>
+            <div id="uploadFileList" class="batch-file-list" style="display:none;"></div>
+        </div>
+
+        <!-- Settings -->
+        <div class="batch-settings">
+            <div class="batch-setting">
+                <label>AI Model</label>
+                <select id="modelSelect">
+                    <option value="gemini-2.5-flash" selected>⚡ Gemini 2.5 Flash (Recommended)</option>
+                    <option value="gemini-2.5-flash-lite">💡 Gemini 2.5 Flash-Lite (Fast)</option>
+                    <option value="gemini-2.5-pro">🚀 Gemini 2.5 Pro (Complex PDFs)</option>
+                </select>
+            </div>
+            <div class="batch-setting">
+                <label>Delay (seconds)</label>
+                <select id="delaySelect">
+                    <option value="2">2 sec</option>
+                    <option value="3" selected>3 sec</option>
+                    <option value="5">5 sec</option>
+                    <option value="10">10 sec</option>
+                </select>
+            </div>
+            <div class="batch-setting">
+                <label>Temperature</label>
+                <select id="tempSelect">
+                    <option value="0.0" selected>0.0 (Most Accurate)</option>
+                    <option value="0.3">0.3</option>
+                    <option value="0.5">0.5</option>
+                    <option value="1.0">1.0 (Creative)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- API Keys Manager -->
+        <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2" style="cursor:pointer;" onclick="document.getElementById('apiKeysCollapse').classList.toggle('d-none')">
+                <label class="form-label mb-0 text-light"><span class="material-symbols-rounded align-middle fs-5 me-1">key</span> API Keys Status</label>
+                <span class="material-symbols-rounded text-secondary fs-5">expand_more</span>
+            </div>
+            <div id="apiKeysCollapse" class="d-none">
+                <div class="card bg-dark border-secondary p-2 mb-2">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-secondary" style="font-size:0.8rem;">Auto-rotates on Quota Exceeded</span>
+                        <button class="btn btn-sm btn-outline-info py-0 px-2" id="testKeysBtn" style="font-size: 0.75rem;">Test All</button>
+                    </div>
+                    <div id="apiKeysList" class="d-flex flex-column gap-1" style="font-size: 0.8rem;">
+                        <div class="text-center text-secondary">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Instruction (collapsible) -->
+        <div>
+            <button class="batch-collapse-toggle" id="sysInstrToggle" type="button">
+                <span class="material-symbols-rounded" style="font-size:18px;font-variation-settings:'FILL' 1;">tune</span>
+                System Instruction
+                <span class="material-symbols-rounded toggle-arrow" style="font-size:18px;">expand_more</span>
+                <span class="batch-badge" id="sysInstrBadge">Default Prompt Active</span>
+            </button>
+            <div class="batch-collapse-body" id="sysInstrBody" style="display:none;">
+                <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                    <button class="batch-prompt-btn active" data-prompt="table" type="button">📊 Table MCQ JSON (Default)</button>
+                    <button class="batch-prompt-btn" data-prompt="custom" type="button">✏️ Custom Prompt</button>
+                </div>
+                <textarea class="batch-sys-textarea" id="systemInstruction" rows="8" placeholder="System instruction for AI model..."></textarea>
+                <div style="margin-top:10px;">
+                    <label style="font-size:11px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.5px;">
+                        Additional Instructions (appended to system prompt)
+                    </label>
+                    <textarea class="batch-sys-textarea small" id="customInstruction" rows="3" placeholder="e.g., 'Extract only questions 1-50', 'Focus on Gujarati questions only', 'Set pm:2 and nm:0.5'..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Start Button -->
+        <button class="batch-start-btn" id="startBtn" type="button">
+            <span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1;">rocket_launch</span>
+            Start Batch Processing
+        </button>
+    </div>
+
+    <!-- ═══ Split Progress Layout ═══ -->
+    <div class="batch-split-layout" id="progressLayout" style="display:none;">
+        
+        <!-- LEFT COLUMN: Progress & Logs -->
+        <div class="batch-left-col">
+            <div class="batch-card" style="margin-bottom:20px;">
+                <div class="batch-progress-header">
+                    <div class="batch-card-title">
+                        <span class="material-symbols-rounded" style="font-variation-settings:'FILL' 1;">monitoring</span>
+                        Processing Progress
+                    </div>
+                    <div class="batch-progress-stats">
+                        <div class="batch-stat">
+                            <div class="batch-stat-value" id="statDone">0</div>
+                            <div class="batch-stat-label">Done</div>
+                        </div>
+                        <div class="batch-stat">
+                            <div class="batch-stat-value" id="statFailed" style="color:#ef4444;">0</div>
+                            <div class="batch-stat-label">Failed</div>
+                        </div>
+                        <div class="batch-stat">
+                            <div class="batch-stat-value" id="statQuestions" style="color:#22c55e;">0</div>
+                            <div class="batch-stat-label">Questions</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="batch-progress-bar">
+                    <div class="batch-progress-fill" id="progressFill"></div>
+                </div>
+
+                <div class="batch-progress-list" id="progressList"></div>
+
+                <!-- Results Footer -->
+                <div class="batch-results-footer" id="resultsFooter">
+                    <button class="batch-results-btn primary" id="copyMasterBtn" type="button">
+                        <span class="material-symbols-rounded">content_copy</span>
+                        Copy Master JSON
+                    </button>
+                    <button class="batch-results-btn" id="downloadBtn" type="button">
+                        <span class="material-symbols-rounded">download</span>
+                        Download JSON
+                    </button>
+                    <button class="batch-results-btn" id="retryBtn" type="button" style="display:none;">
+                        <span class="material-symbols-rounded">refresh</span>
+                        Retry Failed
+                    </button>
+                    <button class="batch-results-btn" id="newBatchBtn" type="button">
+                        <span class="material-symbols-rounded">add</span>
+                        New Batch
+                    </button>
+                </div>
+            </div>
+
+            <!-- Real-time Logs -->
+            <div class="batch-card" style="flex:1; display:flex; flex-direction:column; gap:10px;">
+                <div class="batch-card-title">
+                    <span class="material-symbols-rounded">terminal</span>
+                    Real-time Logs
+                </div>
+                <div class="batch-terminal" id="logTerminal"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: JSON Preview -->
+        <div class="batch-right-col">
+            <div class="batch-card" style="height:100%; display:flex; flex-direction:column; gap:10px;">
+                <div class="batch-card-title">
+                    <span class="material-symbols-rounded" style="color:#22c55e;">data_object</span>
+                    Generated JSON Preview
+                </div>
+                <div class="batch-json-preview" id="jsonPreview">
+                    <span style="color:var(--text-muted);font-style:italic;">Processing will start soon... JSON output will appear here.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    // ── Elements ──
+    const $ = id => document.getElementById(id);
+    const tabs = document.querySelectorAll('.batch-tab');
+    const dirMode = $('dirMode'), uploadMode = $('uploadMode');
+    const dirPath = $('dirPath'), scanBtn = $('scanBtn');
+    const dirFileList = $('dirFileList');
+    const dropZone = $('dropZone'), fileInput = $('fileInput');
+    const uploadCount = $('uploadCount'), uploadFileList = $('uploadFileList');
+    const startBtn = $('startBtn'), inputCard = $('inputCard');
+    const progressCard = $('progressCard'), progressList = $('progressList');
+    const progressFill = $('progressFill');
+    const statDone = $('statDone'), statFailed = $('statFailed'), statQuestions = $('statQuestions');
+    const resultsFooter = $('resultsFooter');
+    const copyMasterBtn = $('copyMasterBtn'), downloadBtn = $('downloadBtn');
+    const retryBtn = $('retryBtn'), newBatchBtn = $('newBatchBtn');
+    const sysInstrToggle = $('sysInstrToggle'), sysInstrBody = $('sysInstrBody');
+    const sysInstrBadge = $('sysInstrBadge');
+    const systemInstruction = $('systemInstruction');
+    const customInstruction = $('customInstruction');
+    const promptBtns = document.querySelectorAll('.batch-prompt-btn');
+
+    let currentMode = 'upload';
+    let uploadedFiles = [];
+    let currentJobId = null;
+    let scannedFileCount = 0;
+    let defaultTablePrompt = '';  // loaded from backend
+
+    // ── Load default TABLE_MCQ_PROMPT from backend ──
+    fetch('/batch/default-prompt')
+        .then(r => r.json())
+        .then(data => {
+            defaultTablePrompt = data.prompt || '';
+            systemInstruction.value = defaultTablePrompt;
+        })
+        .catch(() => {});
+
+    // ── System Instruction toggle ──
+    sysInstrToggle.addEventListener('click', () => {
+        const isOpen = sysInstrBody.style.display !== 'none';
+        sysInstrBody.style.display = isOpen ? 'none' : '';
+        sysInstrToggle.classList.toggle('open', !isOpen);
+    });
+
+    // ── Prompt preset switching ──
+    promptBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            promptBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if (btn.dataset.prompt === 'table') {
+                systemInstruction.value = defaultTablePrompt;
+                systemInstruction.readOnly = true;
+                sysInstrBadge.textContent = 'Default Prompt Active';
+                sysInstrBadge.style.background = 'rgba(34,197,94,.12)';
+                sysInstrBadge.style.color = '#22c55e';
+            } else {
+                systemInstruction.value = '';
+                systemInstruction.readOnly = false;
+                systemInstruction.focus();
+                sysInstrBadge.textContent = 'Custom Prompt';
+                sysInstrBadge.style.background = 'rgba(99,102,241,.12)';
+                sysInstrBadge.style.color = 'var(--primary)';
+            }
+        });
+    });
+    // Default: readonly for table prompt
+    systemInstruction.readOnly = true;
+
+    // ── Tab switching ──
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            currentMode = tab.dataset.tab;
+            dirMode.style.display = currentMode === 'directory' ? '' : 'none';
+            uploadMode.style.display = currentMode === 'upload' ? '' : 'none';
+        });
+    });
+
+    // ── Directory scan ──
+    scanBtn.addEventListener('click', async () => {
+        const dir = dirPath.value.trim();
+        if (!dir) { window.showToast('Please enter a directory path', 'error'); return; }
+        scanBtn.disabled = true;
+        scanBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size:16px;animation:spin 1s linear infinite;">progress_activity</span> Scanning...';
+        try {
+            const fd = new FormData();
+            fd.append('directory', dir);
+            const resp = await fetch('/batch/list-files', { method: 'POST', body: fd });
+            const data = await resp.json();
+            if (data.error) { window.showToast(data.error, 'error'); return; }
+            scannedFileCount = data.count;
+            dirFileList.style.display = '';
+            dirFileList.innerHTML = data.files.map(f => {
+                const icon = f.type === '.pdf' ? 'picture_as_pdf' : 'description';
+                const color = f.type === '.pdf' ? '#ef4444' : '#22c55e';
+                return `<div class="batch-file-item">
+                    <span class="material-symbols-rounded" style="color:${color};">${icon}</span>
+                    <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</span>
+                    <span style="color:var(--text-muted);font-weight:600;">${f.size_mb} MB</span>
+                    <span class="badge" style="background:${color};color:white;font-size:10px;padding:1px 6px;border-radius:4px;">${f.type.toUpperCase()}</span>
+                </div>`;
+            }).join('');
+            window.showToast(`Found ${data.count} files`, 'success');
+        } catch (e) {
+            window.showToast('Scan failed: ' + e.message, 'error');
+        } finally {
+            scanBtn.disabled = false;
+            scanBtn.innerHTML = '<span class="material-symbols-rounded" style="font-size:16px;">search</span> Scan';
+        }
+    });
+
+    // ── File upload / drag-drop ──
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault(); dropZone.classList.remove('dragover');
+        handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+    function handleFiles(files) {
+        const SUPPORTED_EXTS = ['.pdf', '.md', '.txt', '.markdown'];
+        uploadedFiles = Array.from(files).filter(f => SUPPORTED_EXTS.some(ext => f.name.toLowerCase().endsWith(ext)));
+        uploadCount.textContent = uploadedFiles.length + ' file(s) selected';
+        uploadFileList.style.display = uploadedFiles.length ? '' : 'none';
+        uploadFileList.innerHTML = uploadedFiles.map(f => {
+            const ext = f.name.split('.').pop().toLowerCase();
+            const icon = ext === 'pdf' ? 'picture_as_pdf' : 'description';
+            const color = ext === 'pdf' ? '#ef4444' : '#22c55e';
+            return `<div class="batch-file-item">
+                <span class="material-symbols-rounded" style="color:${color};">${icon}</span>
+                <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</span>
+                <span style="color:var(--text-muted);font-weight:600;">${(f.size/1024/1024).toFixed(2)} MB</span>
+                <span class="badge" style="background:${color};color:white;font-size:10px;padding:1px 6px;border-radius:4px;">${ext.toUpperCase()}</span>
+            </div>`;
+        }).join('');
+    }
+
+    // ── Start Processing ──
+    startBtn.addEventListener('click', async () => {
+        const fd = new FormData();
+        fd.append('model', $('modelSelect').value);
+        fd.append('delay', $('delaySelect').value);
+        fd.append('temperature', $('tempSelect').value);
+
+        // System instruction
+        const sysInstr = systemInstruction.value.trim();
+        if (sysInstr) fd.append('system_instruction', sysInstr);
+
+        const custInstr = customInstruction.value.trim();
+        if (custInstr) fd.append('custom_instruction', custInstr);
+
+        if (currentMode === 'directory') {
+            const dir = dirPath.value.trim();
+            if (!dir) { window.showToast('Please enter a directory path', 'error'); return; }
+            if (scannedFileCount === 0) { window.showToast('Please scan the directory first', 'error'); return; }
+            fd.append('directory_path', dir);
+        } else {
+            if (!uploadedFiles.length) { window.showToast('Please select files', 'error'); return; }
+            uploadedFiles.forEach(f => fd.append('files', f));
+        }
+
+        startBtn.disabled = true;
+        startBtn.innerHTML = '<span class="material-symbols-rounded" style="animation:spin 1s linear infinite;">progress_activity</span> Starting...';
+
+        try {
+            const resp = await fetch('/batch/start', { method: 'POST', body: fd });
+            const data = await resp.json();
+            if (data.error) {
+                window.showToast(data.error, 'error');
+                startBtn.disabled = false;
+                startBtn.innerHTML = '<span class="material-symbols-rounded" style="font-variation-settings:\'FILL\' 1;">rocket_launch</span> Start Batch Processing';
+                return;
+            }
+            currentJobId = data.job_id;
+            inputCard.style.display = 'none';
+            $('progressLayout').style.display = '';
+            $('logTerminal').innerHTML = '';
+            $('jsonPreview').innerHTML = '<span style="color:var(--text-muted);font-style:italic;">Processing will start soon... JSON output will appear here.</span>';
+            startProgressStream(data.job_id);
+        } catch (e) {
+            window.showToast('Failed to start: ' + e.message, 'error');
+            startBtn.disabled = false;
+            startBtn.innerHTML = '<span class="material-symbols-rounded" style="font-variation-settings:\'FILL\' 1;">rocket_launch</span> Start Batch Processing';
+        }
+    });
+
+    // ── SSE Progress Stream ──
+    function startProgressStream(jobId) {
+        const evtSource = new EventSource('/batch/progress/' + jobId);
+
+        evtSource.onmessage = function(event) {
+            try {
+                const data = JSON.parse(event.data);
+                if (data.error) { window.showToast(data.error, 'error'); evtSource.close(); return; }
+                updateProgress(data);
+                if (data.status === 'completed') {
+                    evtSource.close();
+                    onJobComplete(jobId);
+                }
+            } catch(e) { /* skip non-JSON */ }
+        };
+
+        evtSource.onerror = function() {
+            evtSource.close();
+        };
+    }
+
+    function updateProgress(data) {
+        if (!data.files) return;
+        const total = data.total || data.files.length;
+        const completed = data.completed || 0;
+        const failed = data.failed || 0;
+        const questions = data.total_questions || 0;
+
+        statDone.textContent = completed;
+        statFailed.textContent = failed;
+        statQuestions.textContent = questions;
+
+        const pct = total > 0 ? Math.round(((completed + failed) / total) * 100) : 0;
+        progressFill.style.width = pct + '%';
+
+        const statusIcons = {
+            queued: { icon: 'hourglass_empty', cls: 'queued' },
+            processing: { icon: 'progress_activity', cls: 'processing' },
+            done: { icon: 'check_circle', cls: 'done' },
+            failed: { icon: 'error', cls: 'failed' },
+        };
+
+        progressList.innerHTML = data.files.map((f, idx) => {
+            const si = statusIcons[f.status] || statusIcons.queued;
+            let meta = '';
+            if (f.status === 'done') meta = `<span class="file-meta">${f.question_count} Qs</span>`;
+            if (f.status === 'failed') meta = `<span class="file-meta" style="color:#ef4444;" title="${f.error || ''}">Error</span>`;
+
+            let copyHtml = '';
+            if (f.status === 'done') {
+                copyHtml = `<button class="copy-btn" onclick="copyFileJSON(${idx})" title="Copy this file's JSON">
+                    <span class="material-symbols-rounded" style="font-size:14px;">content_copy</span> Copy
+                </button>`;
+            }
+
+            return `<div class="batch-progress-item ${f.status}">
+                <span class="material-symbols-rounded status-icon ${si.cls}" style="font-variation-settings:'FILL' 1;">${si.icon}</span>
+                <span class="file-name">${f.name}</span>
+                ${meta} ${copyHtml}
+            </div>`;
+        }).join('');
+
+        // Update logs
+        if (data.logs && data.logs.length > 0) {
+            const term = $('logTerminal');
+            // Check if we need to append
+            const currentLines = term.children.length;
+            if (data.logs.length > currentLines) {
+                const newLogs = data.logs.slice(currentLines);
+                newLogs.forEach(log => {
+                    const div = document.createElement('div');
+                    div.className = 'batch-log-item';
+                    const time = new Date(log.time * 1000).toLocaleTimeString([], {hour12:false, hour:'2-digit', minute:'2-digit', second:'2-digit'});
+                    let colorStr = '';
+                    if (log.msg.includes("Error") || log.msg.includes("failed") || log.msg.includes("Quota")) colorStr = 'color:#ef4444;';
+                    else if (log.msg.includes("Success") || log.msg.includes("Done")) colorStr = 'color:#22c55e;';
+                    div.innerHTML = `<span class="batch-log-time">[${time}]</span> <span style="${colorStr}">${log.msg}</span>`;
+                    term.appendChild(div);
+                });
+                term.scrollTop = term.scrollHeight; // Auto-scroll
+            }
+        }
+
+        // Update JSON preview
+        if (data.latest_json) {
+            $('jsonPreview').innerHTML = syntaxHighlight(JSON.stringify(data.latest_json, null, 2));
+        }
+    }
+    
+    function syntaxHighlight(json) {
+        json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+            var cls = 'color:#38bdf8;'; // value string
+            if (/^"/.test(match)) {
+                if (/:$/.test(match)) {
+                    cls = 'color:#f472b6;font-weight:bold;'; // key
+                }
+            } else if (/true|false/.test(match)) {
+                cls = 'color:#a78bfa;'; // boolean
+            } else if (/null/.test(match)) {
+                cls = 'color:#94a3b8;'; // null
+            } else {
+                cls = 'color:#4ade80;'; // number
+            }
+            return '<span style="' + cls + '">' + match + '</span>';
+        });
+    }
+
+    function onJobComplete(jobId) {
+        window.showToast('🎉 Batch processing complete!', 'success', 5000);
+        resultsFooter.classList.add('active');
+        if (parseInt(statFailed.textContent) > 0) {
+            retryBtn.style.display = '';
+        }
+    }
+
+    // ── Robust Copy Function (handles HTTP contexts) ──
+    async function copyToClipboard(text, successMsg) {
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(text);
+                window.showToast(successMsg, 'success');
+                return;
+            } catch (err) {}
+        }
+        
+        // Fallback for HTTP (e.g. 100.x.x.x IPs)
+        try {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textArea);
+            window.showToast(successMsg, 'success');
+        } catch (err) {
+            window.showToast('Copy failed: Your browser blocked it.', 'error');
+        }
+    }
+
+    // ── Copy individual file JSON ──
+    window.copyFileJSON = async function(index) {
+        try {
+            const resp = await fetch(`/batch/result/${currentJobId}/${index}`);
+            const data = await resp.json();
+            if (data.error) { window.showToast(data.error, 'error'); return; }
+            const jsonStr = JSON.stringify(data.json_data, null, 2);
+            await copyToClipboard(jsonStr, `Copied ${data.question_count} questions JSON!`);
+        } catch (e) {
+            window.showToast('Copy failed: ' + e.message, 'error');
+        }
+    };
+
+    // ── Copy Master JSON ──
+    copyMasterBtn.addEventListener('click', async () => {
+        try {
+            const resp = await fetch(`/batch/master-json/${currentJobId}`);
+            const data = await resp.json();
+            const jsonStr = JSON.stringify(data, null, 2);
+            await copyToClipboard(jsonStr, `Copied master JSON (${data.length} questions)!`);
+        } catch (e) {
+            window.showToast('Copy failed: ' + e.message, 'error');
+        }
+    });
+
+    // ── Download ──
+    downloadBtn.addEventListener('click', () => {
+        if (currentJobId) {
+            window.location.href = `/batch/download/${currentJobId}`;
+        }
+    });
+
+    // ── Retry Failed ──
+    retryBtn.addEventListener('click', async () => {
+        try {
+            const resp = await fetch(`/batch/retry/${currentJobId}`, { method: 'POST' });
+            const data = await resp.json();
+            window.showToast(data.message, 'info');
+            retryBtn.style.display = 'none';
+            resultsFooter.classList.remove('active');
+            startProgressStream(currentJobId);
+        } catch (e) {
+            window.showToast('Retry failed: ' + e.message, 'error');
+        }
+    });
+
+    // ── New Batch ──
+    newBatchBtn.addEventListener('click', () => {
+        currentJobId = null;
+        scannedFileCount = 0;
+        uploadedFiles = [];
+        progressList.innerHTML = '';
+        progressFill.style.width = '0%';
+        statDone.textContent = '0';
+        statFailed.textContent = '0';
+        statQuestions.textContent = '0';
+        resultsFooter.classList.remove('active');
+        $('progressLayout').style.display = 'none';
+        inputCard.style.display = '';
+        startBtn.disabled = false;
+        startBtn.innerHTML = '<span class="material-symbols-rounded" style="font-variation-settings:\'FILL\' 1;">rocket_launch</span> Start Batch Processing';
+        dirFileList.style.display = 'none';
+        dirFileList.innerHTML = '';
+        uploadFileList.style.display = 'none';
+        uploadFileList.innerHTML = '';
+        uploadCount.textContent = '';
+    });
+
+    // ── Optional server directory input ──
+    dirPath.value = '';
+
+
+    // ── API Keys Management ──
+    function updateApiKeys() {
+        fetch('/batch/api-keys/status').then(r => r.json()).then(data => {
+            const list = document.getElementById('apiKeysList');
+            if(!list) return;
+            list.innerHTML = data.keys.map(k => `
+                <div class="d-flex justify-content-between align-items-center p-1 rounded mb-1" style="border: 1px solid #333; background: #111;">
+                    <span class="font-monospace text-secondary" style="font-size:0.75rem;">${k.index + 1}. ${k.key}</span>
+                    <span class="badge" style="background-color: ${k.color}">${k.status}</span>
+                </div>
+            `).join('');
+        }).catch(e => console.log('API keys fetch error:', e));
+    }
+
+    const testKeysBtn = document.getElementById('testKeysBtn');
+    if (testKeysBtn) {
+        testKeysBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            testKeysBtn.innerHTML = 'Testing...';
+            testKeysBtn.disabled = true;
+            document.getElementById('apiKeysList').innerHTML = '<div class="text-center text-secondary">Testing all keys... (Takes ~10s)</div>';
+            
+            fetch('/batch/api-keys/status', {method: 'POST'})
+                .then(r => r.json())
+                .then(data => {
+                    testKeysBtn.innerHTML = 'Test All';
+                    testKeysBtn.disabled = false;
+                    document.getElementById('apiKeysList').innerHTML = data.keys.map(k => `
+                        <div class="d-flex justify-content-between align-items-center p-1 rounded mb-1" style="border: 1px solid #333; background: #111;">
+                            <span class="font-monospace text-secondary" style="font-size:0.75rem;">${k.index + 1}. ${k.key}</span>
+                            <span class="badge" style="background-color: ${k.color}">${k.status}</span>
+                        </div>
+                    `).join('');
+                })
+                .catch(err => {
+                    testKeysBtn.innerHTML = 'Test All';
+                    testKeysBtn.disabled = false;
+                    document.getElementById('apiKeysList').innerHTML = '<div class="text-danger">Failed to test keys.</div>';
+                });
+        });
+        
+        // Initial load
+        updateApiKeys();
+    }
+
+})();
+</script>
+{% endblock %}

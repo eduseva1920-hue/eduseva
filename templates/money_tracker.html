@@ -1,0 +1,530 @@
+{% extends "base.html" %}
+{% block title %}EduSeva — Money Tracker{% endblock %}
+{% block page_title %}Money Tracker{% endblock %}
+{% block breadcrumb %}Money Tracker{% endblock %}
+
+{% block head_extra %}
+<style>
+    /* ── Drive Panel ──────────────────────────────────────────── */
+    .drive-panel {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 18px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+    }
+
+    .drive-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .drive-status {
+        font-size: 11px;
+        font-weight: 500;
+        padding: 3px 10px;
+        border-radius: 99px;
+    }
+
+    .drive-status.connected {
+        background: var(--success-bg);
+        color: #166534;
+    }
+
+    .drive-status.disconnected {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .drive-btn {
+        padding: 6px 14px;
+        border: none;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: inherit;
+    }
+
+    .drive-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .drive-btn-connect {
+        background: linear-gradient(135deg, #4285f4, #34a853);
+        color: #fff;
+        box-shadow: 0 2px 6px rgba(66, 133, 244, 0.3);
+    }
+
+    .drive-btn-connect:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 10px rgba(66, 133, 244, 0.4);
+    }
+
+    .drive-btn-backup {
+        background: var(--primary);
+        color: #fff;
+    }
+
+    .drive-btn-backup:hover:not(:disabled) {
+        background: var(--primary-dark);
+    }
+
+    .drive-btn-restore {
+        background: var(--surface);
+        color: var(--primary);
+        border: 1.5px solid var(--primary);
+    }
+
+    .drive-btn-restore:hover:not(:disabled) {
+        background: var(--primary-bg);
+    }
+
+    .drive-btn-disconnect {
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 10px;
+    }
+
+    .drive-btn-disconnect:hover {
+        color: var(--danger);
+    }
+
+    .drive-spacer {
+        flex: 1;
+    }
+
+    .drive-msg {
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 4px;
+        animation: fadeInUp 0.3s ease;
+    }
+
+    .drive-msg.success {
+        color: #166534;
+        background: var(--success-bg);
+    }
+
+    .drive-msg.error {
+        color: var(--danger);
+        background: var(--danger-bg);
+    }
+
+    .drive-msg.info {
+        color: var(--info);
+        background: var(--info-bg);
+    }
+
+    /* ── Restore Modal ────────────────────────────────────────── */
+    .drive-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .drive-modal-overlay.show {
+        display: flex;
+    }
+
+    .drive-modal {
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        max-width: 500px;
+        width: 90%;
+        max-height: 70vh;
+        overflow-y: auto;
+        box-shadow: var(--shadow-xl);
+        animation: fadeInUp 0.25s ease;
+    }
+
+    .drive-modal h3 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .drive-file-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .drive-file-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+
+    .drive-file-item:hover {
+        background: var(--primary-bg);
+        border-color: var(--primary-light);
+    }
+
+    .drive-file-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .drive-file-date {
+        font-size: 10px;
+        color: var(--text-muted);
+    }
+
+    .drive-close-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: none;
+        border: none;
+        font-size: 18px;
+        cursor: pointer;
+        color: var(--text-muted);
+    }
+
+    .drive-modal-actions {
+        margin-top: 14px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .drive-no-creds {
+        font-size: 11px;
+        color: var(--text-muted);
+        line-height: 1.5;
+    }
+
+    .drive-spinner {
+        width: 12px;
+        height: 12px;
+        border: 2px solid rgba(255, 255, 255, .3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: drive-spin 0.6s linear infinite;
+        display: inline-block;
+    }
+
+    @keyframes drive-spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content_class %}no-padding{% endblock %}
+
+{% block content %}
+<!-- Google Drive Panel -->
+<div class="drive-panel" id="drivePanel">
+    <div class="drive-label">☁️ Google Drive</div>
+    <div class="drive-status disconnected" id="driveStatus">Not Connected</div>
+    <div class="drive-spacer"></div>
+    <div id="driveMsg"></div>
+
+    <!-- Before auth -->
+    <div id="driveNotConnected">
+        <button class="drive-btn drive-btn-connect" onclick="driveConnect()" id="driveConnectBtn">
+            🔗 Connect Google Drive
+        </button>
+    </div>
+
+    <!-- After auth -->
+    <div id="driveConnected" style="display:none; gap:6px; align-items:center;">
+        <button class="drive-btn drive-btn-backup" onclick="driveBackup()" id="driveBackupBtn">
+            ⬆ Backup to Drive
+        </button>
+        <button class="drive-btn drive-btn-restore" onclick="driveShowRestore()">
+            ⬇ Restore from Drive
+        </button>
+        <button class="drive-btn drive-btn-disconnect" onclick="driveDisconnect()">
+            Disconnect
+        </button>
+    </div>
+</div>
+
+<!-- Money Tracker iframe -->
+<iframe src="/tracker/standalone" class="tool-frame" id="trackerFrame"
+    style="width:100%; height:calc(100% - 48px); border:none;">
+</iframe>
+
+<!-- Restore Modal -->
+    <div class="drive-modal-overlay" id="restoreModal" role="dialog" aria-modal="true" aria-labelledby="driveModalTitle">
+        <div class="drive-modal" aria-labelledby="driveModalTitle">
+            <h3 id="driveModalTitle">⬇ Restore from Google Drive</h3>
+        <div class="drive-file-list" id="driveFileList">
+            <div class="drive-msg info">Loading backups...</div>
+        </div>
+        <div class="drive-modal-actions">
+            <button class="drive-btn" onclick="closeRestoreModal()"
+                style="background:var(--bg);color:var(--text-secondary);border:1px solid var(--border)">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // ═══════════════════════════════════════════════════════════════
+    //  Google Drive Integration
+    // ═══════════════════════════════════════════════════════════════
+
+    const driveStatusEl = document.getElementById('driveStatus');
+    const driveNotConnected = document.getElementById('driveNotConnected');
+    const driveConnected = document.getElementById('driveConnected');
+    const driveMsgEl = document.getElementById('driveMsg');
+
+    // ── Check auth status on load ────────────────────────────────
+    async function checkDriveStatus() {
+        try {
+            const res = await fetch('/tracker/drive/status');
+            const data = await res.json();
+
+            if (data.authenticated) {
+                setConnected(true);
+            } else {
+                setConnected(false);
+                if (!data.credentials_configured) {
+                    document.getElementById('driveConnectBtn').title =
+                        'credentials.json not found. See setup instructions.';
+                }
+            }
+        } catch (e) {
+            setConnected(false);
+        }
+    }
+
+    function setConnected(yes) {
+        if (yes) {
+            driveStatusEl.className = 'drive-status connected';
+            driveStatusEl.textContent = '✅ Connected';
+            driveNotConnected.style.display = 'none';
+            driveConnected.style.display = 'flex';
+        } else {
+            driveStatusEl.className = 'drive-status disconnected';
+            driveStatusEl.textContent = 'Not Connected';
+            driveNotConnected.style.display = 'block';
+            driveConnected.style.display = 'none';
+        }
+    }
+
+    function showDriveMsg(type, msg) {
+        driveMsgEl.className = 'drive-msg ' + type;
+        driveMsgEl.textContent = msg;
+        setTimeout(() => { driveMsgEl.textContent = ''; driveMsgEl.className = ''; }, 5000);
+    }
+
+    // ── Connect ──────────────────────────────────────────────────
+    function driveConnect() {
+        window.location.href = '/tracker/drive/auth';
+    }
+
+    // ── Disconnect ───────────────────────────────────────────────
+    async function driveDisconnect() {
+        if (!confirm('Disconnect from Google Drive?')) return;
+        await fetch('/tracker/drive/disconnect', { method: 'POST' });
+        setConnected(false);
+        showDriveMsg('info', 'Disconnected');
+    }
+
+    // ── Backup ───────────────────────────────────────────────────
+    async function driveBackup() {
+        const btn = document.getElementById('driveBackupBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="drive-spinner"></span> Backing up...';
+        showDriveMsg('info', 'Sending backup to Google Drive...');
+
+        try {
+            // Get data from the Money Tracker iframe
+            const trackerData = await getTrackerData();
+
+            const res = await fetch('/tracker/drive/backup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    institute: trackerData.institute,
+                    data: trackerData.data,
+                }),
+            });
+
+            const result = await res.json();
+            if (result.success) {
+                showDriveMsg('success', '✅ ' + result.message);
+            } else {
+                showDriveMsg('error', '❌ ' + (result.error || 'Backup failed'));
+            }
+        } catch (e) {
+            showDriveMsg('error', '❌ Error: ' + e.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '⬆ Backup to Drive';
+        }
+    }
+
+    // ── Get data from iframe ─────────────────────────────────────
+    function getTrackerData() {
+        return new Promise((resolve) => {
+            // Use postMessage to ask the iframe for its data
+            const iframe = document.getElementById('trackerFrame');
+            const handler = (event) => {
+                if (event.data && event.data.type === 'EDUSEVA_TRACKER_DATA') {
+                    window.removeEventListener('message', handler);
+                    resolve(event.data);
+                }
+            };
+            window.addEventListener('message', handler);
+
+            // Inject a script into the iframe to collect and send data
+            try {
+                const iframeWin = iframe.contentWindow;
+                const instituteName = iframeWin.localStorage.getItem('currentInstitute') || 'My Institute';
+                const rawData = iframeWin.localStorage.getItem(`institute_${instituteName}_data`);
+                const data = rawData ? JSON.parse(rawData) : { entries: [], targets: { monthly: 0, yearly: 0 } };
+
+                // Also get all institutes data for a full backup
+                const allInstitutes = JSON.parse(iframeWin.localStorage.getItem('availableInstitutes') || '["My Institute"]');
+                const fullBackup = { institutes: allInstitutes, data: {} };
+                allInstitutes.forEach(name => {
+                    const d = iframeWin.localStorage.getItem(`institute_${name}_data`);
+                    fullBackup.data[name] = d ? JSON.parse(d) : { entries: [], targets: { monthly: 0, yearly: 0 } };
+                });
+
+                window.removeEventListener('message', handler);
+                resolve({
+                    institute: instituteName,
+                    data: fullBackup,
+                });
+            } catch (e) {
+                window.removeEventListener('message', handler);
+                // Cross-origin fallback — shouldn't happen since same origin
+                resolve({ institute: 'Unknown', data: {} });
+            }
+        });
+    }
+
+    // ── Restore ──────────────────────────────────────────────────
+    async function driveShowRestore() {
+        const modal = document.getElementById('restoreModal');
+        const fileList = document.getElementById('driveFileList');
+        modal.classList.add('show');
+        fileList.innerHTML = '<div class="drive-msg info">Loading backups from Google Drive...</div>';
+
+        try {
+            const res = await fetch('/tracker/drive/list');
+            const data = await res.json();
+
+            if (data.error) {
+                fileList.innerHTML = `<div class="drive-msg error">❌ ${data.error}</div>`;
+                return;
+            }
+
+            if (!data.files || data.files.length === 0) {
+                fileList.innerHTML = '<div class="drive-msg info">No backups found in Google Drive.</div>';
+                return;
+            }
+
+            fileList.innerHTML = '';
+            data.files.forEach(f => {
+                const date = new Date(f.createdTime).toLocaleString();
+                const div = document.createElement('div');
+                div.className = 'drive-file-item';
+                div.innerHTML = `
+                <div>
+                    <div class="drive-file-name">${f.name}</div>
+                    <div class="drive-file-date">${date}</div>
+                </div>
+                <button class="drive-btn drive-btn-restore" onclick="driveRestore('${f.id}', '${f.name}')"
+                        style="padding:4px 10px;font-size:10px">
+                    Restore
+                </button>`;
+                fileList.appendChild(div);
+            });
+        } catch (e) {
+            fileList.innerHTML = `<div class="drive-msg error">❌ ${e.message}</div>`;
+        }
+    }
+
+    async function driveRestore(fileId, fileName) {
+        if (!confirm(`Restore "${fileName}"? This will OVERWRITE your current data.`)) return;
+
+        showDriveMsg('info', 'Downloading backup...');
+
+        try {
+            const res = await fetch(`/tracker/drive/restore/${fileId}`);
+            const result = await res.json();
+
+            if (result.error) {
+                showDriveMsg('error', '❌ ' + result.error);
+                return;
+            }
+
+            // Push data into iframe's localStorage
+            const iframe = document.getElementById('trackerFrame');
+            const iframeWin = iframe.contentWindow;
+            const backupData = result.data;
+
+            if (backupData.institutes && backupData.data) {
+                // Full backup format
+                iframeWin.localStorage.setItem('availableInstitutes', JSON.stringify(backupData.institutes));
+                for (const [name, data] of Object.entries(backupData.data)) {
+                    iframeWin.localStorage.setItem(`institute_${name}_data`, JSON.stringify(data));
+                }
+                if (backupData.institutes.length > 0) {
+                    iframeWin.localStorage.setItem('currentInstitute', backupData.institutes[0]);
+                }
+            } else {
+                // Legacy single-institute format
+                const currentInstitute = iframeWin.localStorage.getItem('currentInstitute') || 'My Institute';
+                iframeWin.localStorage.setItem(`institute_${currentInstitute}_data`, JSON.stringify(backupData));
+            }
+
+            // Reload iframe to reflect changes
+            iframe.src = iframe.src;
+
+            closeRestoreModal();
+            showDriveMsg('success', '✅ Backup restored! Page reloaded.');
+        } catch (e) {
+            showDriveMsg('error', '❌ ' + e.message);
+        }
+    }
+
+    function closeRestoreModal() {
+        document.getElementById('restoreModal').classList.remove('show');
+    }
+
+    // Close modal on outside click
+    document.getElementById('restoreModal').addEventListener('click', (e) => {
+        if (e.target.classList.contains('drive-modal-overlay')) closeRestoreModal();
+    });
+
+    // ── Init ─────────────────────────────────────────────────────
+    checkDriveStatus();
+</script>
+{% endblock %}

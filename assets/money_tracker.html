@@ -1,0 +1,3598 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institute Work Tracker - Advanced Analytics</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- ApexCharts for Premium Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Chart.js for Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- html2canvas for Screenshot -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" rel="stylesheet" />
+    <style>
+        :root {
+            /* Premium Analytics Light Theme (Stitch-inspired) */
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-light: #dbeafe;
+            --secondary: #64748b;
+            --accent: #8b5cf6;
+            --accent-light: #ede9fe;
+            --bg: #f3f4f6;
+            --bg-dark: #e5e7eb;
+            --surface: #ffffff;
+            --surface-glass: rgba(255, 255, 255, 0.85);
+            --text: #111827;
+            --text-light: #4b5563;
+            --border: #e5e7eb;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --info: #0ea5e9;
+            --radius: 12px;
+            --radius-lg: 20px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.025);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.025);
+            --shadow-glow: 0 0 20px rgba(37, 99, 235, 0.1);
+            --gradient-primary: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            --gradient-success: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            --gradient-warning: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+            --gradient-danger: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding: 2rem;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            background: var(--surface-glass);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .institute-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+        }
+
+        select.institute-select {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            border: none;
+            background: transparent;
+            padding: 0.5rem;
+            cursor: pointer;
+            min-width: 200px;
+        }
+
+        select.institute-select:focus {
+            outline: none;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: var(--radius);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface-glass);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            animation: fadeIn 0.5s ease;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            color: var(--text);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        input,
+        select,
+        button {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            width: 100%;
+            transition: all 0.2s;
+            background: var(--surface-glass);
+            color: var(--text);
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            background: var(--surface);
+        }
+
+        option {
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-danger {
+            background-color: var(--surface);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 0.4rem 0.8rem;
+        }
+
+        .btn-danger:hover {
+            background-color: #fee2e2;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        .btn-outline {
+            background-color: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--bg);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: var(--bg);
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Summary Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: var(--radius);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Analytics */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* Targets & Progress */
+        .progress-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .progress-group {
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: var(--radius);
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            height: 1.5rem;
+            border-radius: 1rem;
+            margin-top: 0.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 1s ease-in-out, background-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.8rem;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Utils */
+        .flex-gap {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .flex-row-center {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .progress-section {
+                grid-template-columns: 1fr;
+            }
+
+            .institute-controls {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .filter-section {
+                margin-bottom: 2rem;
+            }
+
+            .filter-group {
+                display: flex;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+                background: var(--surface);
+                padding: 0.5rem;
+                border-radius: var(--radius);
+                box-shadow: var(--shadow);
+            }
+
+            .filter-btn {
+                padding: 0.5rem 1rem;
+                border: 1px solid var(--border);
+                background: transparent;
+                border-radius: calc(var(--radius) - 2px);
+                cursor: pointer;
+                font-size: 0.9rem;
+                transition: all 0.2s;
+            }
+
+            .filter-btn:hover {
+                background: var(--bg);
+            }
+
+            .filter-btn.active {
+                background: var(--primary);
+                color: white;
+                border-color: var(--primary);
+            }
+
+            .backup-manager {
+                margin-top: 3rem;
+                border-top: 2px dashed var(--border);
+                padding-top: 2rem;
+            }
+
+            .backup-list {
+                max-height: 200px;
+                overflow-y: auto;
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                background: var(--bg);
+            }
+
+            .backup-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0.75rem;
+                border-bottom: 1px solid var(--border);
+                background: var(--surface);
+            }
+
+            .backup-item:last-child {
+                border-bottom: none;
+            }
+
+            .backup-info {
+                font-size: 0.9rem;
+            }
+
+            .backup-date {
+                font-weight: 600;
+                color: var(--text);
+            }
+
+            .backup-meta {
+                font-size: 0.8rem;
+                color: var(--text-light);
+            }
+
+
+
+
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .kpi-card.success::before {
+            background: var(--gradient-success);
+        }
+
+        .kpi-card.warning::before {
+            background: var(--gradient-warning);
+        }
+
+        .kpi-card.danger::before {
+            background: var(--gradient-danger);
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .kpi-change {
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .kpi-change.positive {
+            color: var(--success);
+        }
+
+        .kpi-change.negative {
+            color: var(--danger);
+        }
+
+        /* All Institutes Section */
+        .all-institutes-section {
+            background: var(--gradient-primary);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: white;
+        }
+
+        .all-institutes-header {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .all-institutes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .all-inst-stat {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 1rem;
+            border-radius: var(--radius);
+            text-align: center;
+        }
+
+        .all-inst-stat .value {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .all-inst-stat .label {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .all-inst-filter-controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-left: auto;
+        }
+
+        .all-inst-filter-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.4rem 0.75rem;
+            border-radius: var(--radius);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .all-inst-filter-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .all-inst-filter-btn.active {
+            background: white;
+            color: #6366f1;
+        }
+
+        .all-inst-month-select {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.4rem 0.5rem;
+            border-radius: var(--radius);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .all-inst-month-select option {
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        /* Advanced Charts Grid */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .analytics-grid .chart-card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            border: 1px solid var(--border);
+        }
+
+        .analytics-grid .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 280px;
+        }
+
+        /* Sortable Table */
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            flex: 1;
+            padding: 0.25rem;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            box-shadow: none;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        th.sortable {
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        th.sortable:hover {
+            background: var(--border);
+        }
+
+        th.sortable::after {
+            content: ' ↕';
+            opacity: 0.3;
+            font-size: 0.8em;
+        }
+
+        th.sortable.asc::after {
+            content: ' ↑';
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        th.sortable.desc::after {
+            content: ' ↓';
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        tr:hover td {
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .pagination-info {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .pagination-controls {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .page-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .page-btn:hover:not(.active):not(:disabled) {
+            background: var(--bg);
+        }
+
+        .page-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Enhanced Filter Buttons */
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            padding: 0.75rem;
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            background: transparent;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            background: var(--bg);
+            border-color: var(--primary-light);
+        }
+
+        .filter-btn.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Institute Compare Mini Cards */
+        .institute-compare {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .inst-mini-card {
+            background: var(--bg);
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            font-size: 0.85rem;
+        }
+
+        .inst-mini-card .name {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .inst-mini-card .amount {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        @media (max-width: 1024px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Edit Entry Modal */
+        .edit-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit-modal-overlay.open {
+            display: flex;
+        }
+
+        .edit-modal {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 2rem;
+            width: 100%;
+            max-width: 420px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .edit-modal h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            color: var(--text);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.75rem;
+        }
+
+        .edit-modal .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .edit-modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            justify-content: flex-end;
+        }
+
+        .btn-edit {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s;
+            width: auto;
+        }
+
+        .btn-edit:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        /* ===== EXPORT OPTIONS MODAL ===== */
+        .export-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .export-modal-overlay.open {
+            display: flex;
+        }
+        .export-modal-box {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.25s ease;
+        }
+        .export-modal-box h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+        .export-modal-box p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+        }
+        .export-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .export-option-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            font-size: 0.95rem;
+            width: 100%;
+        }
+        .export-option-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .export-option-btn .eo-icon {
+            font-size: 1.5rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: var(--bg);
+            flex-shrink: 0;
+        }
+        .export-option-btn .eo-text strong {
+            display: block;
+            margin-bottom: 0.15rem;
+            color: var(--text);
+        }
+        .export-option-btn .eo-text span {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        .export-modal-cancel {
+            margin-top: 1rem;
+            text-align: center;
+        }
+        .export-modal-cancel button {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+            width: auto;
+        }
+        .export-modal-cancel button:hover {
+            color: var(--danger);
+        }
+
+        /* ===== SELECTION MODE ===== */
+        .selection-toolbar {
+            display: none;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            background: linear-gradient(135deg, var(--primary-light), #dbeafe);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            animation: fadeIn 0.3s ease;
+        }
+        .selection-toolbar.active {
+            display: flex;
+        }
+        .selection-toolbar label {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .selection-toolbar label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+        .selection-count {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            flex: 1;
+        }
+        .selection-count strong {
+            color: var(--primary);
+        }
+        .selection-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .btn-success {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+        }
+        .btn-success:hover {
+            background-color: #059669;
+        }
+        .btn-snapshot {
+            background-color: #8b5cf6;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+        }
+        .btn-snapshot:hover {
+            background-color: #7c3aed;
+        }
+        .btn-cancel-sel {
+            background-color: transparent;
+            color: var(--text-light);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+        }
+        .btn-cancel-sel:hover {
+            background-color: #fee2e2;
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        /* Row checkboxes */
+        .row-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .col-checkbox {
+            display: none;
+        }
+        .selection-active .col-checkbox {
+            display: table-cell;
+        }
+        .selection-active tr.selected-row td {
+            background-color: rgba(37, 99, 235, 0.08);
+        }
+
+        /* ===== SNAPSHOT PREVIEW (off-screen) ===== */
+        .snapshot-container {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+        }
+        .snapshot-card {
+            width: 700px;
+            padding: 2rem;
+            background: linear-gradient(145deg, #ffffff, #f8fafc);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            border: 3px solid #2563eb;
+            border-radius: 16px;
+        }
+        .snapshot-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .snapshot-header h2 {
+            font-size: 1.5rem;
+            color: #2563eb;
+            margin-bottom: 0.25rem;
+        }
+        .snapshot-header p {
+            font-size: 0.9rem;
+            color: #4b5563;
+        }
+        .snapshot-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .snapshot-stat {
+            background: #f3f4f6;
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid #2563eb;
+        }
+        .snapshot-stat .ss-label {
+            font-size: 0.8rem;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.3rem;
+        }
+        .snapshot-stat .ss-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #111827;
+        }
+        .snapshot-stat .ss-sub {
+            font-size: 0.8rem;
+            color: #4b5563;
+            margin-top: 0.15rem;
+        }
+        .snapshot-total {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            padding: 1.25rem;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        .snapshot-total .st-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        .snapshot-total .st-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+        .snapshot-footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="institute-controls">
+                <select id="instituteSelect" class="institute-select" onchange="app.switchInstitute(this.value)">
+                    <!-- Populated by JS -->
+                </select>
+                <div class="flex-gap">
+                    <button onclick="app.addInstitute()" class="btn-sm btn-primary" title="Add New Institute">+</button>
+                    <button onclick="app.renameInstitute()" class="btn-sm btn-outline"
+                        title="Rename Current">Rename</button>
+                    <button onclick="app.deleteInstitute()" class="btn-sm btn-danger"
+                        title="Delete Current">Del</button>
+                    <button onclick="app.openPricingModal()" class="btn-sm btn-outline"
+                        title="Pricing Config">Pricing</button>
+                </div>
+            </div>
+
+            <div class="flex-gap">
+                <button onclick="app.shareSummary()" class="btn-primary" style="background-color: #7c3aed;">
+                    Share Summary
+                </button>
+                <button onclick="app.shareAsImage()" class="btn-primary" style="background-color: #ec4899;">
+                    Snapshot
+                </button>
+                <button onclick="app.exportBackup()" class="btn-outline">Backup JSON</button>
+                <button onclick="document.getElementById('fileInput').click()" class="btn-outline">Restore JSON</button>
+                <button onclick="app.showExportOptions()" class="btn-primary" style="background-color: #10b981;">Export
+                    Excel</button>
+                <input type="file" id="fileInput" hidden onchange="app.importBackup(this)">
+            </div>
+        </header>
+
+        <!-- All Institutes Overview -->
+        <div class="all-institutes-section" id="allInstitutesSection">
+            <div class="all-institutes-header">
+                📊 All Institutes Combined Overview
+                <div class="all-inst-filter-controls">
+                    <button class="all-inst-filter-btn active" onclick="app.setAllInstFilter('thisMonth')"
+                        data-filter="thisMonth">This Month</button>
+                    <button class="all-inst-filter-btn" onclick="app.setAllInstFilter('lastMonth')"
+                        data-filter="lastMonth">Last Month</button>
+                    <button class="all-inst-filter-btn" onclick="app.setAllInstFilter('last3')" data-filter="last3">Last
+                        3 Months</button>
+                    <button class="all-inst-filter-btn" onclick="app.setAllInstFilter('thisYear')"
+                        data-filter="thisYear">This Year</button>
+                    <button class="all-inst-filter-btn" onclick="app.setAllInstFilter('all')" data-filter="all">All
+                        Time</button>
+                    <select id="allInstMonthSelector" class="all-inst-month-select"
+                        onchange="app.setAllInstFilter('custom')">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+            </div>
+            <div class="all-institutes-grid" id="allInstitutesGrid">
+                <!-- Populated by JS -->
+            </div>
+            <div class="institute-compare" id="instituteCompare">
+                <!-- Mini cards for each institute -->
+            </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid" id="kpiGrid">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Entries</div>
+                <div class="kpi-value" id="kpiEntries">0</div>
+                <div class="kpi-change positive" id="kpiEntriesChange">—</div>
+            </div>
+            <div class="kpi-card success">
+                <div class="kpi-label">Total Earnings</div>
+                <div class="kpi-value" id="kpiEarnings">₹0</div>
+                <div class="kpi-change positive" id="kpiEarningsChange">—</div>
+            </div>
+            <div class="kpi-card warning">
+                <div class="kpi-label">Avg Daily Earning</div>
+                <div class="kpi-value" id="kpiAvgDaily">₹0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Best Day</div>
+                <div class="kpi-value" id="kpiBestDay">—</div>
+                <div class="kpi-change" id="kpiBestDayAmt" style="color: var(--success);">₹0</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Work Streak</div>
+                <div class="kpi-value" id="kpiStreak">0 days</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Most Productive</div>
+                <div class="kpi-value" id="kpiTopType">—</div>
+            </div>
+        </div>
+
+        <!-- Quick Earnings View (Moved to Analytics Card) -->
+
+        <!-- Entry Form -->
+        <div class="card">
+            <div class="card-header">Add Work Entry</div>
+            <form id="entryForm" onsubmit="event.preventDefault(); app.addEntry();" class="form-grid">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="date" required>
+                </div>
+                <div class="form-group">
+                    <label>Work Type</label>
+                    <select id="workType" onchange="app.updateRate()" required>
+                        <option value="">Select Type...</option>
+                        <option value="PPT">PPT</option>
+                        <option value="Test Question">Test Question</option>
+                        <option value="Test Question Word">Test Question Word</option>
+                        <option value="Study Material">Study Material</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>File Name / Details</label>
+                    <input type="text" id="fileName" placeholder="e.g. Chapter 1" required>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="quantity" min="1" step="0.01" value="1" oninput="app.calcAmount()"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label>Rate (₹)</label>
+                    <input type="number" id="rate" step="0.01" oninput="app.calcAmount()" required>
+                </div>
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" id="amount" readonly style="background-color: var(--bg);">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label>Remarks</label>
+                    <input type="text" id="remarks" placeholder="Optional notes...">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <button type="submit" class="btn-primary">Add Entry</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Advanced Target vs Achievement -->
+        <div class="card">
+            <div class="card-header">Advanced Goal Tracking</div>
+            <div class="analytics-grid">
+                <div class="chart-card">
+                    <div class="chart-title">
+                        <span class="material-symbols-rounded" style="color: var(--primary);">radar</span>
+                        Monthly Goal Progress
+                        <input type="number" id="monthlyTarget" value="0" style="width: 80px; padding: 0.1rem; margin-left:auto; font-size: 0.8rem;" onchange="app.updateTargets()">
+                    </div>
+                    <div class="chart-wrapper" id="monthlyGaugeChart"></div>
+                    <div id="monthlyProgressText" style="text-align: center; font-size: 0.875rem; color: var(--text-light); margin-top:-20px;">Earned ₹0 of ₹0</div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">
+                        <span class="material-symbols-rounded" style="color: var(--primary);">radar</span>
+                        Yearly Target Tracker
+                        <input type="number" id="yearlyTarget" value="0" style="width: 80px; padding: 0.1rem; margin-left:auto; font-size: 0.8rem;" onchange="app.updateTargets()">
+                    </div>
+                    <div class="chart-wrapper" id="yearlyGaugeChart"></div>
+                    <div id="yearlyProgressText" style="text-align: center; font-size: 0.875rem; color: var(--text-light); margin-top:-20px;">Earned ₹0 of ₹0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Predictive Analytics & AI Insights -->
+        <div class="analytics-grid" style="margin-bottom: 1.5rem;">
+            <div class="chart-card full-width" style="background: var(--surface-glass); backdrop-filter: blur(10px);">
+                <div class="chart-title">
+                    <span class="material-symbols-rounded" style="color: var(--accent);">auto_graph</span>
+                    Predictive Trajectory Forecast
+                </div>
+                <div class="chart-wrapper" id="forecastChart" style="height: 350px;"></div>
+            </div>
+        </div>
+
+        <div class="analytics-grid" style="margin-bottom: 1.5rem;">
+            <div class="card" style="margin-bottom:0;">
+                <div class="card-header">
+                    <span class="material-symbols-rounded" style="color: var(--warning);">lightbulb</span>
+                    Smart AI Insights
+                </div>
+                <div id="aiInsightsPanel" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            
+            <div class="card" style="margin-bottom:0;">
+                <div class="card-header">
+                    <span class="material-symbols-rounded" style="color: var(--info);">history</span>
+                    Activity Feed
+                </div>
+                <div id="activityFeedTimeline" style="max-height: 300px; overflow-y: auto; padding-right: 0.5rem; display: flex; flex-direction: column; gap: 1rem;">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section (Grouped for Snapshot) -->
+        <div id="dashboard-section">
+
+            <!-- Monthly Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <span id="summaryTitle"></span>Monthly Summary</span>
+                    <select id="monthSelector" onchange="app.renderSummary(); app.updateCharts(); app.renderProgress();"
+                        style="width: auto; font-size: 1rem; padding: 0.3rem;">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div id="summaryStats" class="stats-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Analytics Section -->
+            <div class="card">
+                <div class="card-header">
+                    Analytics & Earnings Insights
+                </div>
+
+                <!-- Filters moved here -->
+                <div class="filter-group" id="filterGroup" style="margin-bottom: 1.5rem; background: var(--bg);">
+                    <button class="filter-btn" onclick="app.setFilter('today')" data-filter="today">Today</button>
+                    <button class="filter-btn" onclick="app.setFilter('yesterday')"
+                        data-filter="yesterday">Yesterday</button>
+                    <button class="filter-btn" onclick="app.setFilter('last7')" data-filter="last7">Last 7 Days</button>
+                    <button class="filter-btn" onclick="app.setFilter('last30')" data-filter="last30">Last 30
+                        Days</button>
+                    <button class="filter-btn active" onclick="app.setFilter('month')" data-filter="month">This
+                        Month</button>
+                    <button class="filter-btn" onclick="app.setFilter('all')" data-filter="all">All Time</button>
+                    <button class="filter-btn" onclick="app.setFilter('custom')" data-filter="custom">Custom</button>
+                </div>
+
+                <!-- Custom Date Range Inputs (Hidden by default) -->
+                <div id="customDateRange" class="flex-gap"
+                    style="display: none; margin-bottom: 1rem; align-items: center; justify-content: flex-end;">
+                    <input type="date" id="startDate" style="padding: 0.3rem;">
+                    <span>to</span>
+                    <input type="date" id="endDate" style="padding: 0.3rem;">
+                    <button onclick="app.applyCustomFilter()" class="btn-sm btn-primary">Apply</button>
+                </div>
+
+                <!-- Analytics Charts Grid -->
+                <div class="analytics-grid">
+                    <!-- Daily Trend Chart -->
+                    <div class="chart-card full-width">
+                        <div class="chart-title">📈 Daily Earnings Trend</div>
+                        <div class="chart-wrapper" style="height: 320px;">
+                            <div id="dailyTrendChart"></div>
+                        </div>
+                    </div>
+
+                    <!-- Work Type Distribution -->
+                    <div class="chart-card">
+                        <div class="chart-title">🍩 Work Type Distribution</div>
+                        <div class="chart-wrapper">
+                            <div id="typeDistributionChart"></div>
+                        </div>
+                    </div>
+
+                    <!-- Monthly Comparison -->
+                    <div class="chart-card">
+                        <div class="chart-title">📊 Monthly Breakdown</div>
+                        <div class="chart-wrapper">
+                            <div id="monthlyBreakdownChart"></div>
+                        </div>
+                    </div>
+
+                    <!-- Top 5 Earning Days -->
+                    <div class="chart-card">
+                        <div class="chart-title">🏆 Top 5 Earning Days</div>
+                        <div class="chart-wrapper">
+                            <div id="topDaysChart"></div>
+                        </div>
+                    </div>
+
+                    <!-- Institute Comparison -->
+                    <div class="chart-card">
+                        <div class="chart-title">🏛️ Institute Earnings</div>
+                        <div class="chart-wrapper">
+                            <div id="instituteCompareChart"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Records Table -->
+        <div class="card">
+            <div class="card-header">
+                Records
+                <span id="recordCount" style="font-size: 0.875rem; font-weight: 500; color: var(--text-light);"></span>
+            </div>
+
+            <!-- Table Controls -->
+            <div class="table-controls">
+                <div class="search-box">
+                    <span>🔍</span>
+                    <input type="text" id="searchInput" placeholder="Search by file name or remarks..."
+                        oninput="app.renderTable()">
+                </div>
+                <div class="filter-controls">
+                    <select class="filter-select" id="typeFilter" onchange="app.renderTable()">
+                        <option value="">All Types</option>
+                        <option value="PPT">PPT</option>
+                        <option value="Test Question">Test Question</option>
+                        <option value="Test Question Word">Test Q Word</option>
+                        <option value="Study Material">Study Material</option>
+                    </select>
+                    <select class="filter-select" id="perPage" onchange="app.currentPage = 1; app.renderTable()">
+                        <option value="10">10 per page</option>
+                        <option value="25">25 per page</option>
+                        <option value="50">50 per page</option>
+                        <option value="100">100 per page</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Selection Mode Toolbar -->
+            <div id="selectionToolbar" class="selection-toolbar">
+                <label>
+                    <input type="checkbox" id="selectAllCheckbox" onchange="app.toggleSelectAll()">
+                    Select All
+                </label>
+                <div class="selection-count" id="selectionCount">
+                    <strong>0</strong> entries selected
+                </div>
+                <div class="selection-actions">
+                    <button onclick="app.exportSelectedExcel()" class="btn-sm btn-success">📥 Export Selected</button>
+                    <button onclick="app.takeSnapshot()" class="btn-sm btn-snapshot">📸 Snapshot</button>
+                    <button onclick="app.exitSelectionMode()" class="btn-sm btn-cancel-sel">✕ Cancel</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="recordsTable">
+                    <thead>
+                        <tr>
+                            <th class="col-checkbox">✓</th>
+                            <th class="sortable" onclick="app.sortBy('date')" data-sort="date">Date</th>
+                            <th class="sortable" onclick="app.sortBy('month')" data-sort="month">Month</th>
+                            <th class="sortable" onclick="app.sortBy('type')" data-sort="type">Type</th>
+                            <th class="sortable" onclick="app.sortBy('fileName')" data-sort="fileName">File Name</th>
+                            <th class="sortable" onclick="app.sortBy('qty')" data-sort="qty">Qty</th>
+                            <th class="sortable" onclick="app.sortBy('rate')" data-sort="rate">Rate</th>
+                            <th class="sortable" onclick="app.sortBy('amount')" data-sort="amount">Amount</th>
+                            <th>Remarks</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="paginationContainer">
+                <div class="pagination-info" id="paginationInfo">Showing 0-0 of 0 entries</div>
+                <div class="pagination-controls" id="paginationControls">
+                    <!-- Pagination buttons rendered by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Backup Manager -->
+        <div class="card backup-manager">
+            <div class="card-header">
+                Smart Backup Manager
+                <button onclick="app.createManualBackup()" class="btn-sm btn-primary">Backup Now</button>
+            </div>
+            <div class="backup-list" id="backupList">
+                <!-- Populated by JS -->
+            </div>
+            <div style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-light);">
+                * Auto-backups occur daily. Last 7 auto-backups are kept. Manual backups are permanent until deleted.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const app = {
+            availableInstitutes: [],
+            currentInstitute: '',
+            data: [],
+            globalTargets: { monthly: 0, yearly: 0 },
+            filter: 'month', // default filter
+
+            // All Institutes filter state
+            allInstFilter: 'thisMonth',
+            allInstCustomMonth: '',
+
+            // New state for sorting and pagination
+            sortColumn: 'date',
+            sortDirection: 'desc',
+            currentPage: 1,
+            selectionMode: false,
+
+            defaults: {
+                "PPT": 5,
+                "Test Question": 2,
+                "Test Question Word": 2,
+                "Study Material": 20
+            },
+
+            getPricing(instituteName) {
+                const stored = localStorage.getItem(`pricing_${instituteName}`);
+                if (stored) {
+                    return JSON.parse(stored);
+                }
+                return { ...this.defaults };
+            },
+
+            savePricing() {
+                const pricing = {
+                    "PPT": parseFloat(document.getElementById('pricePPT').value) || 0,
+                    "Test Question": parseFloat(document.getElementById('priceTQ').value) || 0,
+                    "Test Question Word": parseFloat(document.getElementById('priceTQW').value) || 0,
+                    "Study Material": parseFloat(document.getElementById('priceSM').value) || 0
+                };
+                localStorage.setItem(`pricing_${this.currentInstitute}`, JSON.stringify(pricing));
+                app.closePricingModal();
+                app.updateRate(); // Refresh the rate field if open
+            },
+
+            openPricingModal() {
+                const pricing = this.getPricing(this.currentInstitute);
+                document.getElementById('pricingInstName').textContent = this.currentInstitute;
+                document.getElementById('pricePPT').value = pricing["PPT"];
+                document.getElementById('priceTQ').value = pricing["Test Question"];
+                document.getElementById('priceTQW').value = pricing["Test Question Word"];
+                document.getElementById('priceSM').value = pricing["Study Material"];
+                document.getElementById('pricingModalOverlay').classList.add('open');
+            },
+
+            closePricingModal() {
+                document.getElementById('pricingModalOverlay').classList.remove('open');
+            },
+
+            // Charts (legacy Chart.js)
+            charts: {
+                day: null,
+                month: null,
+                year: null
+            },
+
+            // ApexCharts instances
+            apexCharts: {
+                dailyTrend: null,
+                typeDistribution: null,
+                monthlyBreakdown: null,
+                topDays: null,
+                instituteCompare: null
+            },
+
+            init() {
+                // Migration Logic
+                const legacyData = localStorage.getItem('workData');
+                const legacyName = localStorage.getItem('instituteName') || 'My Institute';
+                const storedInstitutes = localStorage.getItem('availableInstitutes');
+                const storedGlobalTargets = localStorage.getItem('globalTargets');
+
+                if (storedGlobalTargets) {
+                    this.globalTargets = JSON.parse(storedGlobalTargets);
+                } else {
+                    this.globalTargets = { monthly: 0, yearly: 0 };
+                    localStorage.setItem('globalTargets', JSON.stringify(this.globalTargets));
+                }
+
+                if (!storedInstitutes) {
+                    // First time load or migration
+                    this.availableInstitutes = [legacyName];
+                    this.currentInstitute = legacyName;
+
+                    if (legacyData) {
+                        // Migrate old data
+                        const migratedData = {
+                            entries: JSON.parse(legacyData)
+                        };
+                        localStorage.setItem(`institute_${legacyName}_data`, JSON.stringify(migratedData));
+                    } else {
+                        // Init empty
+                        localStorage.setItem(`institute_${legacyName}_data`, JSON.stringify({ entries: [] }));
+                    }
+                    this.saveMeta();
+                } else {
+                    this.availableInstitutes = JSON.parse(storedInstitutes);
+                    this.currentInstitute = localStorage.getItem('currentInstitute') || this.availableInstitutes[0];
+                }
+
+                // Render Selector
+                this.renderInstituteSelector();
+
+                // Load Data
+                this.loadInstituteData(this.currentInstitute);
+
+                // Set default date
+                document.getElementById('date').valueAsDate = new Date();
+
+                // Initialize Backups
+                this.checkAutoBackup();
+                this.renderBackupList();
+
+                this.render();
+            },
+
+
+
+            setFilterTab(tabName) {
+                // UI Toggle
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.tab === tabName);
+                });
+
+                // Content Toggle
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.style.display = content.id === `tab-${tabName}` ? 'block' : 'none';
+                });
+            },
+
+            highlightChip(chip) {
+                document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                if (chip) chip.classList.add('active');
+            },
+
+            // --- FILTER LOGIC ---
+            setFilter(filterType) {
+                this.filter = filterType;
+
+                // Update UI Buttons
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.filter === filterType);
+                });
+
+                // Toggle Custom Date Inputs
+                const customRange = document.getElementById('customDateRange');
+                if (filterType === 'custom') {
+                    customRange.style.display = 'flex';
+                } else {
+                    customRange.style.display = 'none';
+                    // Re-render immediately for non-custom filters
+                    this.render();
+                }
+            },
+
+            applyCustomFilter() {
+                const start = document.getElementById('startDate').value;
+                const end = document.getElementById('endDate').value;
+
+                if (!start || !end) {
+                    alert("Please select both Start Date and End Date.");
+                    return;
+                }
+
+                if (new Date(start) > new Date(end)) {
+                    alert("Start Date cannot be after End Date.");
+                    return;
+                }
+
+                this.customStart = start;
+                this.customEnd = end;
+                this.filter = 'custom'; // Ensure filter is set
+                this.render();
+            },
+
+            getFilteredData() {
+                const now = new Date();
+                const todayStr = now.toISOString().split('T')[0];
+                const yesterday = new Date(now);
+                yesterday.setDate(now.getDate() - 1);
+                const yesterdayStr = yesterday.toISOString().split('T')[0];
+
+                return this.data.filter(entry => {
+                    const entryDate = entry.date;
+                    const entryObj = new Date(entryDate);
+
+                    switch (this.filter) {
+                        case 'today':
+                            return entryDate === todayStr;
+                        case 'yesterday':
+                            return entryDate === yesterdayStr;
+                        case 'last7':
+                            const last7 = new Date(now);
+                            last7.setDate(now.getDate() - 7);
+                            return entryObj >= last7 && entryObj <= now;
+                        case 'last30':
+                            const last30 = new Date(now);
+                            last30.setDate(now.getDate() - 30);
+                            return entryObj >= last30 && entryObj <= now;
+                        case 'month':
+                            // Use current calendar month
+                            const currentMonth = now.toISOString().substring(0, 7);
+                            return entry.month === currentMonth;
+                        case 'custom':
+                            if (!this.customStart || !this.customEnd) return true; // Fallback
+                            return entryDate >= this.customStart && entryDate <= this.customEnd;
+                        case 'all':
+                            return true;
+                        default:
+                            return true;
+                    }
+                });
+            },
+
+
+            getDisplayLabel() {
+                if (this.filter === 'custom' && this.customStart && this.customEnd) {
+                    return `Custom (${this.customStart} to ${this.customEnd})`;
+                }
+                const btn = document.querySelector('.filter-btn.active');
+                return btn ? btn.textContent.trim() : 'Custom';
+            },
+
+            // --- SHARE LOGIC ---
+            shareSummary() {
+                const data = this.getFilteredData();
+                const total = data.reduce((sum, d) => sum + d.amount, 0);
+
+                const breakdown = {};
+                data.forEach(d => {
+                    breakdown[d.type] = (breakdown[d.type] || 0) + d.amount;
+                });
+
+                let text = `*Institute Work Summary*\n`;
+                text += `Institute: ${this.currentInstitute}\n`;
+                text += `Period: ${this.getDisplayLabel()}\n`;
+                text += `------------------------\n`;
+                text += `Total Earnings: ₹${total.toFixed(2)}\n`;
+                text += `------------------------\n`;
+                text += `PPT: ₹${(breakdown['PPT'] || 0).toFixed(2)}\n`;
+                text += `Test Question: ₹${(breakdown['Test Question'] || 0).toFixed(2)}\n`;
+                text += `Test Q (Word): ₹${(breakdown['Test Question Word'] || 0).toFixed(2)}\n`;
+                text += `Study Material: ₹${(breakdown['Study Material'] || 0).toFixed(2)}\n`;
+
+                // Copy to clipboard
+                navigator.clipboard.writeText(text).then(() => {
+                    alert("Summary copied to clipboard!");
+
+                    // Try WhatsApp
+                    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+                    // window.open(url, '_blank'); // Optional: auto open
+                }).catch(err => {
+                    console.error('Failed to copy text: ', err);
+                    alert("Failed to copy. See console.");
+                });
+            },
+
+            shareAsImage() {
+                const dashboard = document.getElementById('dashboard-section');
+                const currentInstituteName = this.currentInstitute || 'Work Tracker';
+
+                // Use html2canvas with onclone to modify the snapshot layout
+                html2canvas(dashboard, {
+                    scale: 2, // High resolution for clear text
+                    backgroundColor: '#f1f5f9', // Match app background
+                    logging: false, // Cleaner console
+                    onclone: (clonedDoc) => {
+                        const clonedDashboard = clonedDoc.getElementById('dashboard-section');
+
+                        // inject Institute Name at top
+                        const header = clonedDoc.createElement('div');
+                        header.textContent = currentInstituteName;
+                        header.style.textAlign = 'center';
+                        header.style.fontSize = '24px';
+                        header.style.fontWeight = 'bold';
+                        header.style.marginBottom = '15px';
+                        header.style.color = '#1e293b';
+                        header.style.paddingBottom = '10px';
+                        header.style.borderBottom = '2px solid #e2e8f0';
+                        clonedDashboard.insertBefore(header, clonedDashboard.firstChild);
+
+                        // Hide Interactive Elements in the clone
+                        const sel = clonedDashboard.querySelector('#monthSelector');
+                        if (sel) sel.style.display = 'none';
+
+                        const filters = clonedDashboard.querySelector('#filterGroup');
+                        if (filters) filters.style.display = 'none';
+
+                        const customDate = clonedDashboard.querySelector('#customDateRange');
+                        if (customDate) customDate.style.display = 'none';
+
+                        // Add padding for better look in the image
+                        clonedDashboard.style.padding = '20px';
+                    }
+                }).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = `summary_snapshot_${new Date().toISOString().slice(0, 10)}.png`;
+                    link.href = canvas.toDataURL();
+                    link.click();
+                }).catch(err => {
+                    console.error('Snapshot failed:', err);
+                    alert("Failed to create snapshot. See console.");
+                });
+            },
+
+            saveMeta() {
+                localStorage.setItem('availableInstitutes', JSON.stringify(this.availableInstitutes));
+                localStorage.setItem('currentInstitute', this.currentInstitute);
+            },
+
+            renderInstituteSelector() {
+                const select = document.getElementById('instituteSelect');
+                select.innerHTML = this.availableInstitutes.map(name => `<option value="${name}">${name}</option>`).join('');
+                select.value = this.currentInstitute;
+            },
+
+            switchInstitute(name) {
+                this.currentInstitute = name;
+                this.saveMeta();
+                this.loadInstituteData(name);
+                this.checkAutoBackup(); // Check backup when switching
+                this.renderBackupList();
+                this.render();
+            },
+
+            loadInstituteData(name) {
+                const raw = localStorage.getItem(`institute_${name}_data`);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    // Handle structure update if reading old format backup manually injected
+                    if (Array.isArray(parsed)) {
+                        this.data = parsed;
+                    } else {
+                        this.data = parsed.entries || [];
+                        // Migrate target to global if global is 0 and local exists
+                        if (parsed.targets && this.globalTargets.monthly === 0 && parsed.targets.monthly > 0) {
+                            this.globalTargets.monthly = parsed.targets.monthly;
+                            this.globalTargets.yearly = parsed.targets.yearly || 0;
+                            localStorage.setItem('globalTargets', JSON.stringify(this.globalTargets));
+                        }
+                    }
+                } else {
+                    this.data = [];
+                }
+
+                // Update Target Inputs
+                document.getElementById('monthlyTarget').value = this.globalTargets.monthly || 0;
+                document.getElementById('yearlyTarget').value = this.globalTargets.yearly || 0;
+            },
+
+            addInstitute() {
+                const name = prompt("Enter new Institute Name:");
+                if (name && !this.availableInstitutes.includes(name)) {
+                    this.availableInstitutes.push(name);
+                    localStorage.setItem(`institute_${name}_data`, JSON.stringify({ entries: [] }));
+                    this.saveMeta();
+                    this.renderInstituteSelector();
+                    this.switchInstitute(name);
+                } else if (name) {
+                    alert("Institute already exists!");
+                }
+            },
+
+            renameInstitute() {
+                const newName = prompt("Enter new name for " + this.currentInstitute + ":", this.currentInstitute);
+                if (newName && newName !== this.currentInstitute && !this.availableInstitutes.includes(newName)) {
+                    // Copy data to new key
+                    const oldKey = `institute_${this.currentInstitute}_data`;
+                    const newKey = `institute_${newName}_data`;
+                    localStorage.setItem(newKey, localStorage.getItem(oldKey));
+                    localStorage.removeItem(oldKey);
+
+                    // Update list
+                    const idx = this.availableInstitutes.indexOf(this.currentInstitute);
+                    this.availableInstitutes[idx] = newName;
+
+                    this.currentInstitute = newName;
+                    this.saveMeta();
+                    this.renderInstituteSelector();
+                } else if (newName && this.availableInstitutes.includes(newName)) {
+                    alert("Name already taken!");
+                }
+            },
+
+            deleteInstitute() {
+                if (this.availableInstitutes.length <= 1) {
+                    alert("Cannot delete the only institute.");
+                    return;
+                }
+                if (confirm(`Are you sure you want to delete "${this.currentInstitute}" and ALL its data? This cannot be undone.`)) {
+                    localStorage.removeItem(`institute_${this.currentInstitute}_data`);
+                    this.availableInstitutes = this.availableInstitutes.filter(n => n !== this.currentInstitute);
+                    this.currentInstitute = this.availableInstitutes[0];
+                    this.saveMeta();
+                    this.renderInstituteSelector();
+                    this.switchInstitute(this.currentInstitute);
+                }
+            },
+
+            addEntry() {
+                const date = document.getElementById('date').value;
+                const type = document.getElementById('workType').value;
+                const fileName = document.getElementById('fileName').value;
+                const qty = parseFloat(document.getElementById('quantity').value);
+                const rate = parseFloat(document.getElementById('rate').value);
+                const remarks = document.getElementById('remarks').value;
+
+                if (!date || !type || isNaN(qty) || isNaN(rate)) return;
+
+                const entry = {
+                    id: Date.now(),
+                    date,
+                    month: date.substring(0, 7), // YYYY-MM
+                    type,
+                    fileName,
+                    qty,
+                    rate,
+                    amount: qty * rate,
+                    remarks
+                };
+
+                this.data.push(entry);
+                this.save();
+                this.render();
+
+                // Clear inputs
+                document.getElementById('workType').value = "";
+                document.getElementById('fileName').value = "";
+                document.getElementById('quantity').value = "1";
+                document.getElementById('rate').value = "";
+                document.getElementById('amount').value = "";
+                document.getElementById('remarks').value = "";
+            },
+
+            deleteEntry(id) {
+                if (confirm('Delete this entry?')) {
+                    this.data = this.data.filter(i => i.id !== id);
+                    this.save();
+                    this.render();
+                }
+            },
+
+            editEntry(id) {
+                const entry = this.data.find(i => i.id === id);
+                if (!entry) return;
+                document.getElementById('editEntryId').value = id;
+                document.getElementById('editDate').value = entry.date;
+                document.getElementById('editWorkType').value = entry.type;
+                document.getElementById('editFileName').value = entry.fileName;
+                document.getElementById('editQty').value = entry.qty;
+                document.getElementById('editRate').value = entry.rate;
+                document.getElementById('editRemarks').value = entry.remarks || '';
+                this.calcEditAmount();
+                document.getElementById('editModalOverlay').classList.add('open');
+            },
+
+            calcEditAmount() {
+                const qty = parseFloat(document.getElementById('editQty').value) || 0;
+                const rate = parseFloat(document.getElementById('editRate').value) || 0;
+                document.getElementById('editAmount').value = (qty * rate).toFixed(2);
+            },
+
+            closeEditModal() {
+                document.getElementById('editModalOverlay').classList.remove('open');
+            },
+
+            saveEdit() {
+                const id = parseInt(document.getElementById('editEntryId').value);
+                const entry = this.data.find(i => i.id === id);
+                if (!entry) return;
+
+                const date = document.getElementById('editDate').value;
+                const type = document.getElementById('editWorkType').value;
+                const fileName = document.getElementById('editFileName').value;
+                const qty = parseFloat(document.getElementById('editQty').value);
+                const rate = parseFloat(document.getElementById('editRate').value);
+                const remarks = document.getElementById('editRemarks').value;
+
+                if (!date || !type || !fileName || isNaN(qty) || isNaN(rate) || qty <= 0 || rate < 0) {
+                    alert('Please fill all required fields with valid values.');
+                    return;
+                }
+
+                entry.date = date;
+                entry.month = date.substring(0, 7);
+                entry.type = type;
+                entry.fileName = fileName;
+                entry.qty = qty;
+                entry.rate = rate;
+                entry.amount = qty * rate;
+                entry.remarks = remarks;
+
+                this.save();
+                this.render();
+                this.closeEditModal();
+            },
+
+            updateTargets() {
+                this.globalTargets.monthly = parseFloat(document.getElementById('monthlyTarget').value) || 0;
+                this.globalTargets.yearly = parseFloat(document.getElementById('yearlyTarget').value) || 0;
+                localStorage.setItem('globalTargets', JSON.stringify(this.globalTargets));
+                this.renderProgress();
+            },
+
+            updateRate() {
+                const type = document.getElementById('workType').value;
+                const pricing = this.getPricing(this.currentInstitute);
+                if (pricing[type] !== undefined) {
+                    document.getElementById('rate').value = pricing[type];
+                    this.calcAmount();
+                }
+            },
+
+            calcAmount() {
+                const qty = parseFloat(document.getElementById('quantity').value) || 0;
+                const rate = parseFloat(document.getElementById('rate').value) || 0;
+                document.getElementById('amount').value = (qty * rate).toFixed(2);
+            },
+
+            save() {
+                const payload = {
+                    entries: this.data
+                };
+                localStorage.setItem(`institute_${this.currentInstitute}_data`, JSON.stringify(payload));
+            },
+
+            render() {
+                this.renderAllInstitutesSection();
+                this.renderKPIs();
+                this.renderTable();
+                this.renderSummary();
+                this.updateApexCharts();
+                this.renderProgress();
+                this.renderForecastApex();
+                this.renderAIInsights();
+                this.renderActivityFeed();
+            },
+
+            // --- PROGRESS BARS ---
+            renderProgress() {
+                const now = new Date();
+                const currentMonthStr = now.toISOString().substring(0, 7);
+                const currentYearStr = now.getFullYear().toString();
+
+                let globalMonthTotal = 0;
+                let globalYearTotal = 0;
+
+                this.availableInstitutes.forEach(inst => {
+                    const raw = localStorage.getItem(`institute_${inst}_data`);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        const entries = Array.isArray(parsed) ? parsed : (parsed.entries || []);
+                        entries.forEach(d => {
+                            if (d.month === currentMonthStr) globalMonthTotal += d.amount;
+                            if (d.date && d.date.startsWith(currentYearStr)) globalYearTotal += d.amount;
+                        });
+                    }
+                });
+
+                const mTarget = this.globalTargets.monthly;
+                const mPct = mTarget > 0 ? Math.min((globalMonthTotal / mTarget) * 100, 100) : 0;
+                
+                if (this.apexCharts.monthlyGauge) this.apexCharts.monthlyGauge.destroy();
+                this.apexCharts.monthlyGauge = new ApexCharts(document.getElementById('monthlyGaugeChart'), {
+                    series: [mPct],
+                    chart: { type: 'radialBar', height: 280 },
+                    plotOptions: {
+                        radialBar: {
+                            hollow: { size: '65%' },
+                            dataLabels: {
+                                name: { show: false },
+                                value: { fontSize: '24px', fontWeight: 700, color: '#111827', formatter: val => val.toFixed(1) + '%' }
+                            },
+                            track: { background: '#e5e7eb' }
+                        }
+                    },
+                    colors: [mPct >= 100 ? '#10b981' : '#2563eb'],
+                    stroke: { lineCap: 'round' }
+                });
+                this.apexCharts.monthlyGauge.render();
+                document.getElementById('monthlyProgressText').textContent = `Earned ₹${globalMonthTotal.toFixed(0)} of ₹${mTarget}`;
+
+                const yTarget = this.globalTargets.yearly;
+                const yPct = yTarget > 0 ? Math.min((globalYearTotal / yTarget) * 100, 100) : 0;
+
+                if (this.apexCharts.yearlyGauge) this.apexCharts.yearlyGauge.destroy();
+                this.apexCharts.yearlyGauge = new ApexCharts(document.getElementById('yearlyGaugeChart'), {
+                    series: [yPct],
+                    chart: { type: 'radialBar', height: 280 },
+                    plotOptions: {
+                        radialBar: {
+                            hollow: { size: '65%' },
+                            dataLabels: {
+                                name: { show: false },
+                                value: { fontSize: '24px', fontWeight: 700, color: '#111827', formatter: val => val.toFixed(1) + '%' }
+                            },
+                            track: { background: '#e5e7eb' }
+                        }
+                    },
+                    colors: [yPct >= 100 ? '#10b981' : '#8b5cf6'],
+                    stroke: { lineCap: 'round' }
+                });
+                this.apexCharts.yearlyGauge.render();
+                document.getElementById('yearlyProgressText').textContent = `Earned ₹${globalYearTotal.toFixed(0)} of ₹${yTarget}`;
+            },
+
+            renderTable() {
+                const tbody = document.querySelector('#recordsTable tbody');
+                tbody.innerHTML = '';
+
+                // Get filtered data
+                let filtered = this.getFilteredData();
+
+                // Apply search filter
+                const searchTerm = (document.getElementById('searchInput')?.value || '').toLowerCase();
+                if (searchTerm) {
+                    filtered = filtered.filter(item =>
+                        item.fileName.toLowerCase().includes(searchTerm) ||
+                        (item.remarks && item.remarks.toLowerCase().includes(searchTerm))
+                    );
+                }
+
+                // Apply type filter
+                const typeFilter = document.getElementById('typeFilter')?.value || '';
+                if (typeFilter) {
+                    filtered = filtered.filter(item => item.type === typeFilter);
+                }
+
+                // Sort data
+                const sorted = [...filtered].sort((a, b) => {
+                    let valA = a[this.sortColumn];
+                    let valB = b[this.sortColumn];
+
+                    // Handle numeric sorting
+                    if (['qty', 'rate', 'amount'].includes(this.sortColumn)) {
+                        valA = parseFloat(valA) || 0;
+                        valB = parseFloat(valB) || 0;
+                    }
+
+                    if (valA < valB) return this.sortDirection === 'asc' ? -1 : 1;
+                    if (valA > valB) return this.sortDirection === 'asc' ? 1 : -1;
+                    return 0;
+                });
+
+                // Update sort indicators
+                document.querySelectorAll('th.sortable').forEach(th => {
+                    th.classList.remove('asc', 'desc');
+                    if (th.dataset.sort === this.sortColumn) {
+                        th.classList.add(this.sortDirection);
+                    }
+                });
+
+                // Pagination
+                const perPage = parseInt(document.getElementById('perPage')?.value || 10);
+                const totalItems = sorted.length;
+                const totalPages = Math.ceil(totalItems / perPage);
+                const startIdx = (this.currentPage - 1) * perPage;
+                const endIdx = Math.min(startIdx + perPage, totalItems);
+                const pageData = sorted.slice(startIdx, endIdx);
+
+                // Update record count
+                const countEl = document.getElementById('recordCount');
+                if (countEl) {
+                    countEl.textContent = `(${filtered.length} entries)`;
+                }
+
+                // Render rows
+                pageData.forEach(item => {
+                    const tr = document.createElement('tr');
+                    tr.dataset.id = item.id;
+                    tr.innerHTML = `
+                        <td class="col-checkbox"><input type="checkbox" class="row-checkbox" data-id="${item.id}" onchange="app.onRowCheckChange(this)"></td>
+                        <td>${item.date}</td>
+                        <td>${item.month}</td>
+                        <td>${item.type}</td>
+                        <td>${item.fileName}</td>
+                        <td>${item.qty}</td>
+                        <td>₹${item.rate}</td>
+                        <td><strong>₹${item.amount.toFixed(2)}</strong></td>
+                        <td>${item.remarks || ''}</td>
+                        <td style="white-space:nowrap;">
+                            <button onclick="app.editEntry(${item.id})" class="btn-edit btn-sm" title="Edit">✏️ Edit</button>
+                            <button onclick="app.deleteEntry(${item.id})" class="btn-danger btn-sm" title="Delete">🗑️ Delete</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Maintain selection-active class on table
+                const table = document.getElementById('recordsTable');
+                if (this.selectionMode) {
+                    table.classList.add('selection-active');
+                } else {
+                    table.classList.remove('selection-active');
+                }
+
+                // Render pagination
+                this.renderPagination(totalPages, totalItems, startIdx + 1, endIdx);
+            },
+
+            sortBy(column) {
+                if (this.sortColumn === column) {
+                    this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+                } else {
+                    this.sortColumn = column;
+                    this.sortDirection = 'desc';
+                }
+                this.currentPage = 1;
+                this.renderTable();
+            },
+
+            renderPagination(totalPages, totalItems, start, end) {
+                const infoEl = document.getElementById('paginationInfo');
+                const controlsEl = document.getElementById('paginationControls');
+
+                if (infoEl) {
+                    infoEl.textContent = `Showing ${start}-${end} of ${totalItems} entries`;
+                }
+
+                if (controlsEl) {
+                    let html = '';
+
+                    // Previous button
+                    html += `<button class="page-btn" onclick="app.goToPage(${this.currentPage - 1})" ${this.currentPage === 1 ? 'disabled' : ''}>‹</button>`;
+
+                    // Page numbers (show max 5)
+                    const startPage = Math.max(1, this.currentPage - 2);
+                    const endPage = Math.min(totalPages, startPage + 4);
+
+                    for (let i = startPage; i <= endPage; i++) {
+                        html += `<button class="page-btn ${i === this.currentPage ? 'active' : ''}" onclick="app.goToPage(${i})">${i}</button>`;
+                    }
+
+                    // Next button
+                    html += `<button class="page-btn" onclick="app.goToPage(${this.currentPage + 1})" ${this.currentPage === totalPages || totalPages === 0 ? 'disabled' : ''}>›</button>`;
+
+                    controlsEl.innerHTML = html;
+                }
+            },
+
+            goToPage(page) {
+                this.currentPage = page;
+                this.renderTable();
+            },
+
+            renderMonthSelector() {
+                const selector = document.getElementById('monthSelector');
+                const currentVal = selector.value;
+
+                const months = [...new Set(this.data.map(d => d.month))].sort().reverse();
+
+                if (months.length === 0) {
+                    selector.innerHTML = '<option value="">No data</option>';
+                    return;
+                }
+
+                selector.innerHTML = months.map(m => `<option value="${m}">${m}</option>`).join('');
+
+                if (currentVal && months.includes(currentVal)) {
+                    selector.value = currentVal;
+                } else {
+                    selector.value = months[0];
+                }
+            },
+
+            renderSummary() {
+                const filteredData = this.getFilteredData();
+                const filterLabel = this.getDisplayLabel();
+
+                // Update Summary Title dynamically
+                const summaryTitle = document.getElementById('summaryTitle');
+                if (summaryTitle) {
+                    summaryTitle.textContent = `Summary: ${filterLabel}`;
+                }
+
+                if (filteredData.length === 0) {
+                    document.getElementById('summaryStats').innerHTML = '<div class="stat-card">No data for selected period</div>';
+                    return;
+                }
+
+                const totals = { "PPT": 0, "Test Question": 0, "Test Question Word": 0, "Study Material": 0 };
+                let grandTotal = 0;
+
+                filteredData.forEach(d => {
+                    if (totals[d.type] !== undefined) totals[d.type] += d.amount;
+                    grandTotal += d.amount;
+                });
+
+                document.getElementById('summaryStats').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-label">PPT Earnings</div>
+                        <div class="stat-value">₹${totals["PPT"].toFixed(2)}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Test Q Earnings</div>
+                        <div class="stat-value">₹${totals["Test Question"].toFixed(2)}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Test Q (Word)</div>
+                        <div class="stat-value">₹${totals["Test Question Word"].toFixed(2)}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Study Mat.</div>
+                        <div class="stat-value">₹${totals["Study Material"].toFixed(2)}</div>
+                    </div>
+                    <div class="stat-card" style="background: var(--primary-light); border: 1px solid var(--primary);">
+                        <div class="stat-label" style="color: var(--primary-dark);">Total (${filterLabel})</div>
+                        <div class="stat-value" style="color: var(--primary-dark);">₹${grandTotal.toFixed(2)}</div>
+                    </div>
+                `;
+            },
+
+            updateCharts() {
+                const filteredData = this.getFilteredData();
+                const filterLabel = this.getDisplayLabel();
+
+                // 1. Day-Wise Earnings (of filtered period)
+                const dayMap = {};
+                filteredData.forEach(d => { dayMap[d.date] = (dayMap[d.date] || 0) + d.amount; });
+                const sortedDays = Object.keys(dayMap).sort();
+                const dayValues = sortedDays.map(day => dayMap[day]);
+
+                // 2. Monthly Earnings (of filtered data)
+                const monthMap = {};
+                filteredData.forEach(d => { monthMap[d.month] = (monthMap[d.month] || 0) + d.amount; });
+                const sortedMonths = Object.keys(monthMap).sort();
+                const monthValues = sortedMonths.map(m => monthMap[m]);
+
+                // 3. Yearly Earnings (of filtered data)
+                const yearMap = {};
+                filteredData.forEach(d => {
+                    const year = d.date.substring(0, 4);
+                    yearMap[year] = (yearMap[year] || 0) + d.amount;
+                });
+                const sortedYears = Object.keys(yearMap).sort();
+                const yearValues = sortedYears.map(y => yearMap[y]);
+
+                // Special Area Chart for Daily
+                this.renderDailyAreaChart('dayChart', 'day', `Daily Earnings (${filterLabel})`, sortedDays, dayValues);
+
+                // Standard Charts for others - REMOVED per user request
+                // this.renderChart('monthChart', 'month', 'line', `Monthly Earnings (${filterLabel})`, sortedMonths, monthValues);
+                // this.renderChart('yearChart', 'year', 'bar', `Yearly Earnings (${filterLabel})`, sortedYears, yearValues);
+            },
+
+            renderDailyAreaChart(canvasId, key, label, labels, data) {
+                const ctx = document.getElementById(canvasId).getContext('2d');
+                if (this.charts[key]) this.charts[key].destroy();
+
+                // Create Gradient
+                const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+                gradient.addColorStop(0, 'rgba(37, 99, 235, 0.5)'); // --primary with opacity
+                gradient.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+
+                this.charts[key] = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: label,
+                            data: data,
+                            borderColor: '#2563eb', // --primary
+                            backgroundColor: gradient,
+                            borderWidth: 2,
+                            tension: 0.4, // Smooth curve
+                            fill: true,
+                            pointRadius: 3,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#2563eb',
+                            pointBorderWidth: 2,
+                            pointHoverRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                                backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                                titleColor: '#0f172a',
+                                bodyColor: '#2563eb',
+                                borderColor: '#e2e8f0',
+                                borderWidth: 1
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { borderDash: [2, 4], color: '#f1f5f9' },
+                                ticks: { font: { size: 11 } }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: { size: 11 } }
+                            }
+                        },
+                        interaction: {
+                            mode: 'nearest',
+                            axis: 'x',
+                            intersect: false
+                        }
+                    }
+                });
+            },
+
+            renderChart(canvasId, key, type, label, labels, data) {
+                const ctx = document.getElementById(canvasId).getContext('2d');
+                if (this.charts[key]) this.charts[key].destroy();
+
+                this.charts[key] = new Chart(ctx, {
+                    type: type,
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: label,
+                            data: data,
+                            backgroundColor: '#2563eb',
+                            borderColor: '#2563eb',
+                            borderWidth: 1,
+                            tension: 0.1,
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            },
+
+            // --- NEW: ALL INSTITUTES SECTION ---
+            getAllInstitutesData() {
+                const allData = [];
+                this.availableInstitutes.forEach(name => {
+                    const raw = localStorage.getItem(`institute_${name}_data`);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        const entries = Array.isArray(parsed) ? parsed : (parsed.entries || []);
+                        entries.forEach(e => {
+                            allData.push({ ...e, instituteName: name });
+                        });
+                    }
+                });
+                return allData;
+            },
+
+            renderAllInstitutesSection() {
+                const allData = this.getAllInstitutesData();
+                const grid = document.getElementById('allInstitutesGrid');
+                const compare = document.getElementById('instituteCompare');
+                const monthSelector = document.getElementById('allInstMonthSelector');
+
+                if (!grid) return;
+
+                // Populate month selector with all available months
+                if (monthSelector) {
+                    const months = [...new Set(allData.map(d => d.month))].sort().reverse();
+                    monthSelector.innerHTML = '<option value="">Select Month...</option>' +
+                        months.map(m => `<option value="${m}">${m}</option>`).join('');
+                    if (this.allInstCustomMonth) {
+                        monthSelector.value = this.allInstCustomMonth;
+                    }
+                }
+
+                // Apply filter to all institutes data
+                const filtered = this.getFilteredAllInstData(allData);
+
+                const totalEntries = filtered.length;
+                const totalEarnings = filtered.reduce((s, d) => s + (d.amount || 0), 0);
+                const workTypes = {};
+                filtered.forEach(d => {
+                    workTypes[d.type] = (workTypes[d.type] || 0) + d.amount;
+                });
+
+                // Get filter label
+                const filterLabels = {
+                    'thisMonth': 'This Month',
+                    'lastMonth': 'Last Month',
+                    'last3': 'Last 3 Months',
+                    'thisYear': 'This Year',
+                    'all': 'All Time',
+                    'custom': this.allInstCustomMonth || 'Custom Month'
+                };
+                const currentLabel = filterLabels[this.allInstFilter] || 'All Time';
+
+                grid.innerHTML = `
+                    <div class="all-inst-stat">
+                        <div class="value">${totalEntries}</div>
+                        <div class="label">Entries (${currentLabel})</div>
+                    </div>
+                    <div class="all-inst-stat">
+                        <div class="value">₹${totalEarnings.toFixed(0)}</div>
+                        <div class="label">Earnings (${currentLabel})</div>
+                    </div>
+                    <div class="all-inst-stat">
+                        <div class="value">${this.availableInstitutes.length}</div>
+                        <div class="label">Institutes</div>
+                    </div>
+                    <div class="all-inst-stat">
+                        <div class="value">${Object.keys(workTypes).length}</div>
+                        <div class="label">Work Types</div>
+                    </div>
+                `;
+
+                // Institute comparison mini cards with filtered data
+                if (compare) {
+                    const instEarnings = {};
+                    filtered.forEach(d => {
+                        instEarnings[d.instituteName] = (instEarnings[d.instituteName] || 0) + d.amount;
+                    });
+
+                    compare.innerHTML = this.availableInstitutes.map(name => `
+                        <div class="inst-mini-card">
+                            <div class="name">${name}</div>
+                            <div class="amount">₹${(instEarnings[name] || 0).toFixed(0)}</div>
+                        </div>
+                    `).join('');
+                }
+
+                // Update button states
+                document.querySelectorAll('.all-inst-filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.filter === this.allInstFilter) {
+                        btn.classList.add('active');
+                    }
+                });
+            },
+
+            getFilteredAllInstData(allData) {
+                const now = new Date();
+                const currentMonth = now.toISOString().substring(0, 7);
+                const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().substring(0, 7);
+                const last3Months = [];
+                for (let i = 0; i < 3; i++) {
+                    last3Months.push(new Date(now.getFullYear(), now.getMonth() - i, 1).toISOString().substring(0, 7));
+                }
+                const currentYear = now.getFullYear().toString();
+
+                switch (this.allInstFilter) {
+                    case 'thisMonth':
+                        return allData.filter(d => d.month === currentMonth);
+                    case 'lastMonth':
+                        return allData.filter(d => d.month === lastMonth);
+                    case 'last3':
+                        return allData.filter(d => last3Months.includes(d.month));
+                    case 'thisYear':
+                        return allData.filter(d => d.date && d.date.startsWith(currentYear));
+                    case 'custom':
+                        return this.allInstCustomMonth
+                            ? allData.filter(d => d.month === this.allInstCustomMonth)
+                            : allData;
+                    case 'all':
+                    default:
+                        return allData;
+                }
+            },
+
+            setAllInstFilter(filter) {
+                if (filter === 'custom') {
+                    const selector = document.getElementById('allInstMonthSelector');
+                    this.allInstCustomMonth = selector?.value || '';
+                    if (!this.allInstCustomMonth) return; // Don't switch if no month selected
+                }
+                this.allInstFilter = filter;
+                this.renderAllInstitutesSection();
+            },
+
+            // --- NEW: KPI CARDS ---
+            renderKPIs() {
+                const filtered = this.getFilteredData();
+                const allData = this.data;
+
+                // Total entries
+                document.getElementById('kpiEntries').textContent = filtered.length;
+
+                // Total earnings
+                const totalEarnings = filtered.reduce((s, d) => s + d.amount, 0);
+                document.getElementById('kpiEarnings').textContent = `₹${totalEarnings.toFixed(0)}`;
+
+                // Avg daily earning
+                const daysMap = {};
+                filtered.forEach(d => { daysMap[d.date] = (daysMap[d.date] || 0) + d.amount; });
+                const uniqueDays = Object.keys(daysMap).length;
+                const avgDaily = uniqueDays > 0 ? totalEarnings / uniqueDays : 0;
+                document.getElementById('kpiAvgDaily').textContent = `₹${avgDaily.toFixed(0)}`;
+
+                // Best day
+                let bestDay = '—';
+                let bestDayAmt = 0;
+                Object.entries(daysMap).forEach(([day, amt]) => {
+                    if (amt > bestDayAmt) {
+                        bestDayAmt = amt;
+                        bestDay = day;
+                    }
+                });
+                document.getElementById('kpiBestDay').textContent = bestDay !== '—' ? bestDay.substring(5) : '—';
+                document.getElementById('kpiBestDayAmt').textContent = `₹${bestDayAmt.toFixed(0)}`;
+
+                // Work streak (consecutive days with entries)
+                const streak = this.calculateStreak(allData);
+                document.getElementById('kpiStreak').textContent = `${streak} days`;
+
+                // Most productive type
+                const typeAmts = {};
+                filtered.forEach(d => { typeAmts[d.type] = (typeAmts[d.type] || 0) + d.amount; });
+                let topType = '—';
+                let topAmt = 0;
+                Object.entries(typeAmts).forEach(([type, amt]) => {
+                    if (amt > topAmt) {
+                        topAmt = amt;
+                        topType = type;
+                    }
+                });
+                document.getElementById('kpiTopType').textContent = topType;
+            },
+
+            calculateStreak(data) {
+                if (data.length === 0) return 0;
+
+                const dates = [...new Set(data.map(d => d.date))].sort().reverse();
+                if (dates.length === 0) return 0;
+
+                const today = new Date().toISOString().split('T')[0];
+                const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+                // Check if most recent entry is today or yesterday
+                if (dates[0] !== today && dates[0] !== yesterday) return 0;
+
+                let streak = 1;
+                for (let i = 1; i < dates.length; i++) {
+                    const curr = new Date(dates[i - 1]);
+                    const prev = new Date(dates[i]);
+                    const diff = (curr - prev) / 86400000;
+
+                    if (diff === 1) {
+                        streak++;
+                    } else {
+                        break;
+                    }
+                }
+                return streak;
+            },
+
+            // --- NEW: APEX CHARTS ---
+            updateApexCharts() {
+                const filtered = this.getFilteredData();
+
+                this.renderDailyTrendApex(filtered);
+                this.renderTypeDistributionApex(filtered);
+                this.renderMonthlyBreakdownApex(filtered);
+                this.renderTopDaysApex(filtered);
+                this.renderInstituteCompareApex();
+            },
+
+            renderDailyTrendApex(data) {
+                const dayMap = {};
+                data.forEach(d => { dayMap[d.date] = (dayMap[d.date] || 0) + d.amount; });
+                const days = Object.keys(dayMap).sort();
+                const values = days.map(d => Math.round(dayMap[d]));
+
+                const options = {
+                    series: [{ name: 'Earnings', data: values }],
+                    chart: { type: 'area', height: 300, toolbar: { show: false }, animations: { enabled: true } },
+                    colors: ['#2563eb'],
+                    fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.05 } },
+                    stroke: { curve: 'smooth', width: 3 },
+                    xaxis: { categories: days.map(d => d.substring(5)), labels: { style: { fontSize: '11px', colors: '#64748b' } } },
+                    yaxis: { labels: { formatter: v => '₹' + v, style: { colors: '#64748b' } } },
+                    tooltip: { y: { formatter: v => '₹' + v }, theme: 'light' },
+                    dataLabels: { enabled: false },
+                    grid: { borderColor: '#e5e7eb', strokeDashArray: 4 }
+                };
+
+                if (this.apexCharts.dailyTrend) this.apexCharts.dailyTrend.destroy();
+                this.apexCharts.dailyTrend = new ApexCharts(document.getElementById('dailyTrendChart'), options);
+                this.apexCharts.dailyTrend.render();
+            },
+
+            renderTypeDistributionApex(data) {
+                const typeMap = {};
+                data.forEach(d => { typeMap[d.type] = (typeMap[d.type] || 0) + d.amount; });
+
+                const options = {
+                    series: Object.values(typeMap).map(v => Math.round(v)),
+                    labels: Object.keys(typeMap),
+                    chart: { type: 'donut', height: 260 },
+                    colors: ['#2563eb', '#8b5cf6', '#10b981', '#f59e0b'],
+                    legend: { position: 'bottom', fontSize: '12px', labels: { colors: '#4b5563' } },
+                    plotOptions: { pie: { donut: { size: '65%', labels: { show: true, name: { color: '#64748b' }, value: { color: '#111827', fontWeight: 600 }, total: { show: true, label: 'Total', color: '#64748b', formatter: () => '₹' + Object.values(typeMap).reduce((a, b) => a + b, 0).toFixed(0) } } } } },
+                    dataLabels: { enabled: false },
+                    stroke: { width: 0 }
+                };
+
+                if (this.apexCharts.typeDistribution) this.apexCharts.typeDistribution.destroy();
+                this.apexCharts.typeDistribution = new ApexCharts(document.getElementById('typeDistributionChart'), options);
+                this.apexCharts.typeDistribution.render();
+            },
+
+            renderMonthlyBreakdownApex(data) {
+                const types = ['PPT', 'Test Question', 'Test Question Word', 'Study Material'];
+                const monthMap = {};
+
+                data.forEach(d => {
+                    if (!monthMap[d.month]) monthMap[d.month] = {};
+                    monthMap[d.month][d.type] = (monthMap[d.month][d.type] || 0) + d.amount;
+                });
+
+                const months = Object.keys(monthMap).sort().slice(-6);
+                const series = types.map(type => ({
+                    name: type,
+                    data: months.map(m => Math.round(monthMap[m]?.[type] || 0))
+                }));
+
+                const options = {
+                    series: series,
+                    chart: { type: 'bar', height: 260, stacked: true, toolbar: { show: false } },
+                    colors: ['#2563eb', '#8b5cf6', '#10b981', '#f59e0b'],
+                    xaxis: { categories: months.map(m => m.substring(5)), labels: { style: { colors: '#64748b' } } },
+                    yaxis: { labels: { formatter: v => '₹' + v, style: { colors: '#64748b' } } },
+                    legend: { position: 'top', fontSize: '11px', labels: { colors: '#4b5563' } },
+                    plotOptions: { bar: { borderRadius: 4 } },
+                    dataLabels: { enabled: false },
+                    grid: { borderColor: '#e5e7eb', strokeDashArray: 4 }
+                };
+
+                if (this.apexCharts.monthlyBreakdown) this.apexCharts.monthlyBreakdown.destroy();
+                this.apexCharts.monthlyBreakdown = new ApexCharts(document.getElementById('monthlyBreakdownChart'), options);
+                this.apexCharts.monthlyBreakdown.render();
+            },
+
+            renderTopDaysApex(data) {
+                const dayMap = {};
+                data.forEach(d => { dayMap[d.date] = (dayMap[d.date] || 0) + d.amount; });
+
+                const sorted = Object.entries(dayMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+                const options = {
+                    series: [{ name: 'Earnings', data: sorted.map(d => Math.round(d[1])) }],
+                    chart: { type: 'bar', height: 260, toolbar: { show: false } },
+                    colors: ['#0ea5e9'],
+                    plotOptions: { bar: { horizontal: true, borderRadius: 4, dataLabels: { position: 'top' } } },
+                    xaxis: { categories: sorted.map(d => d[0].substring(5)), labels: { style: { colors: '#64748b' } } },
+                    yaxis: { labels: { style: { fontSize: '11px', colors: '#64748b' } } },
+                    dataLabels: { enabled: true, formatter: v => '₹' + v, offsetX: 25, style: { colors: ['#4b5563'] } },
+                    grid: { xaxis: { lines: { show: true } }, yaxis: { lines: { show: false } }, borderColor: '#e5e7eb', strokeDashArray: 4 }
+                };
+
+                if (this.apexCharts.topDays) this.apexCharts.topDays.destroy();
+                this.apexCharts.topDays = new ApexCharts(document.getElementById('topDaysChart'), options);
+                this.apexCharts.topDays.render();
+            },
+
+            renderInstituteCompareApex() {
+                const allData = this.getAllInstitutesData();
+                const instMap = {};
+                allData.forEach(d => {
+                    instMap[d.instituteName] = (instMap[d.instituteName] || 0) + d.amount;
+                });
+
+                const options = {
+                    series: [{ name: 'Earnings', data: Object.values(instMap).map(v => Math.round(v)) }],
+                    chart: { type: 'bar', height: 260, toolbar: { show: false } },
+                    colors: ['#8b5cf6'],
+                    plotOptions: { bar: { borderRadius: 6, columnWidth: '60%' } },
+                    xaxis: { categories: Object.keys(instMap), labels: { style: { fontSize: '11px', colors: '#64748b' } } },
+                    yaxis: { labels: { formatter: v => '₹' + v, style: { colors: '#64748b' } } },
+                    dataLabels: { enabled: false },
+                    grid: { borderColor: '#e5e7eb', strokeDashArray: 4 }
+                };
+
+                if (this.apexCharts.instituteCompare) this.apexCharts.instituteCompare.destroy();
+                this.apexCharts.instituteCompare = new ApexCharts(document.getElementById('instituteCompareChart'), options);
+                this.apexCharts.instituteCompare.render();
+            },
+
+            renderForecastApex() {
+                const now = new Date();
+                const currentMonthStr = now.toISOString().substring(0, 7);
+                const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                const currentDay = now.getDate();
+
+                let currentMonthData = this.getFilteredData().filter(d => d.month === currentMonthStr);
+                
+                let dayMap = {};
+                for(let i=1; i<=daysInMonth; i++) {
+                    dayMap[i] = 0;
+                }
+                currentMonthData.forEach(d => {
+                    const day = parseInt(d.date.substring(8, 10));
+                    dayMap[day] += d.amount;
+                });
+
+                let cumulative = 0;
+                let actuals = [];
+                for(let i=1; i<=currentDay; i++) {
+                    cumulative += dayMap[i];
+                    actuals.push(cumulative);
+                }
+
+                // Average run rate based on days passed
+                let runRate = currentDay > 0 ? cumulative / currentDay : 0;
+                
+                let forecast = [...actuals];
+                let forecastCumulative = cumulative;
+                for(let i=currentDay + 1; i<=daysInMonth; i++) {
+                    forecastCumulative += runRate;
+                    forecast.push(forecastCumulative);
+                }
+
+                const mTarget = this.globalTargets.monthly || 0;
+                let targetLine = [];
+                let targetDailyRate = mTarget / daysInMonth;
+                let targetCum = 0;
+                for(let i=1; i<=daysInMonth; i++) {
+                    targetCum += targetDailyRate;
+                    targetLine.push(targetCum);
+                }
+
+                const options = {
+                    series: [
+                        { name: 'Actual Earnings', data: actuals },
+                        { name: 'Forecast', data: forecast },
+                        { name: 'Target Trajectory', data: targetLine }
+                    ],
+                    chart: { type: 'line', height: 350, toolbar: { show: false } },
+                    colors: ['#2563eb', '#8b5cf6', '#10b981'],
+                    stroke: { curve: 'smooth', width: [3, 2, 2], dashArray: [0, 4, 2] },
+                    xaxis: { categories: Object.keys(dayMap), labels: { style: { colors: '#64748b' } }, title: { text: 'Day of Month' } },
+                    yaxis: { labels: { formatter: v => '₹' + Math.round(v), style: { colors: '#64748b' } } },
+                    tooltip: { y: { formatter: v => '₹' + Math.round(v) }, theme: 'light' },
+                    grid: { borderColor: '#e5e7eb', strokeDashArray: 4 },
+                    legend: { position: 'top' }
+                };
+
+                if (this.apexCharts.forecastChart) this.apexCharts.forecastChart.destroy();
+                this.apexCharts.forecastChart = new ApexCharts(document.getElementById('forecastChart'), options);
+                this.apexCharts.forecastChart.render();
+            },
+
+            renderAIInsights() {
+                const panel = document.getElementById('aiInsightsPanel');
+                if (!panel) return;
+
+                const filtered = this.getFilteredData();
+                if(filtered.length === 0) {
+                    panel.innerHTML = `<div style="color: var(--text-light);">Not enough data for insights yet.</div>`;
+                    return;
+                }
+
+                let total = filtered.reduce((sum, d) => sum + d.amount, 0);
+                
+                // Most productive day of week
+                const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                let dayAmts = [0,0,0,0,0,0,0];
+                filtered.forEach(d => {
+                    let dateObj = new Date(d.date);
+                    dayAmts[dateObj.getDay()] += d.amount;
+                });
+                let bestDayIdx = dayAmts.indexOf(Math.max(...dayAmts));
+                
+                let insights = [];
+                
+                // Insight 1: Run rate comparison
+                const now = new Date();
+                const mTarget = this.globalTargets.monthly;
+                if(mTarget > 0) {
+                    const currentMonthStr = now.toISOString().substring(0, 7);
+                    let mTotal = filtered.filter(d => d.month === currentMonthStr).reduce((s, d) => s + d.amount, 0);
+                    let daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                    let expectedPace = (mTarget / daysInMonth) * now.getDate();
+                    
+                    if(mTotal > expectedPace) {
+                        let pctAhead = ((mTotal - expectedPace) / expectedPace * 100).toFixed(0);
+                        insights.push(`🔥 <strong>Great Job!</strong> You are ${pctAhead}% ahead of your monthly target pace.`);
+                    } else {
+                        let missing = (expectedPace - mTotal).toFixed(0);
+                        insights.push(`⚠️ You are slightly behind pace. Try to earn ₹${missing} more today to catch up.`);
+                    }
+                }
+
+                // Insight 2: Best Day
+                if(Math.max(...dayAmts) > 0) {
+                    insights.push(`💡 <strong>${daysOfWeek[bestDayIdx]}</strong> is historically your most profitable day of the week.`);
+                }
+
+                // Insight 3: Top Item
+                const typeAmts = {};
+                filtered.forEach(d => { typeAmts[d.type] = (typeAmts[d.type] || 0) + d.amount; });
+                let topType = Object.keys(typeAmts).reduce((a, b) => typeAmts[a] > typeAmts[b] ? a : b);
+                insights.push(`📈 <strong>${topType}</strong> is your top earning work type in the selected period.`);
+
+                panel.innerHTML = insights.map(text => `
+                    <div style="background: var(--bg); padding: 1rem; border-radius: var(--radius); border-left: 4px solid var(--accent); font-size: 0.95rem; color: var(--text);">
+                        ${text}
+                    </div>
+                `).join('');
+            },
+
+            renderActivityFeed() {
+                const container = document.getElementById('activityFeedTimeline');
+                if (!container) return;
+
+                const sorted = [...this.getFilteredData()].sort((a,b) => b.id - a.id).slice(0, 10);
+                
+                if(sorted.length === 0) {
+                    container.innerHTML = `<div style="color: var(--text-light);">No recent activity.</div>`;
+                    return;
+                }
+
+                const iconMap = {
+                    'PPT': 'slideshow',
+                    'Test Question': 'quiz',
+                    'Test Question Word': 'description',
+                    'Study Material': 'menu_book'
+                };
+
+                container.innerHTML = sorted.map(item => `
+                    <div style="display: flex; gap: 1rem; align-items: flex-start; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
+                        <div style="background: var(--primary-light); color: var(--primary); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <span class="material-symbols-rounded">${iconMap[item.type] || 'task'}</span>
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="font-weight: 600; color: var(--text);">${item.fileName}</div>
+                            <div style="font-size: 0.85rem; color: var(--text-light);">${item.type} • ${item.qty} units</div>
+                            <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 0.25rem;">${item.date}</div>
+                        </div>
+                        <div style="font-weight: 700; color: var(--success);">
+                            +₹${item.amount.toFixed(0)}
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            // --- BACKUP MANAGER ---
+            checkAutoBackup() {
+                const key = `backups_${this.currentInstitute}`;
+                let backups = JSON.parse(localStorage.getItem(key) || '[]');
+                const today = new Date().toISOString().split('T')[0];
+
+                // Check if auto backup for today exists
+                const hasTodayBackup = backups.some(b => b.type === 'auto' && b.dateStr === today);
+
+                if (!hasTodayBackup) {
+                    this.createBackup('auto');
+                }
+            },
+
+            createManualBackup() {
+                this.createBackup('manual');
+            },
+
+            createBackup(type) {
+                const key = `backups_${this.currentInstitute}`;
+                let backups = JSON.parse(localStorage.getItem(key) || '[]');
+
+                const backup = {
+                    id: Date.now(),
+                    dateStr: new Date().toISOString().split('T')[0],
+                    timestamp: new Date().toLocaleString(),
+                    type: type,
+                    data: {
+                        entries: this.data,
+                        targets: this.targets
+                    }
+                };
+
+                backups.unshift(backup); // Add to top
+
+                if (type === 'auto') {
+                    // Keep only last 7 auto backups
+                    const autoBackups = backups.filter(b => b.type === 'auto');
+                    if (autoBackups.length > 7) {
+                        // Remove the oldest auto backup
+                        // Since we unshift, the oldest is at the end of the filtered array
+                        const oldestId = autoBackups[autoBackups.length - 1].id;
+                        backups = backups.filter(b => b.id !== oldestId);
+                    }
+                }
+
+                localStorage.setItem(key, JSON.stringify(backups));
+                this.renderBackupList();
+                if (type === 'manual') alert("Backup created successfully!");
+            },
+
+            renderBackupList() {
+                const key = `backups_${this.currentInstitute}`;
+                const backups = JSON.parse(localStorage.getItem(key) || '[]');
+                const container = document.getElementById('backupList');
+
+                if (backups.length === 0) {
+                    container.innerHTML = '<div class="backup-item">No backups found</div>';
+                    return;
+                }
+
+                container.innerHTML = backups.map(b => `
+                    <div class="backup-item">
+                        <div class="backup-info">
+                            <div class="backup-date">${b.timestamp} (${b.type.toUpperCase()})</div>
+                            <div class="backup-meta">${b.data.entries.length} entries</div>
+                        </div>
+                        <div class="flex-gap">
+                            <button onclick="app.restoreBackup(${b.id})" class="btn-sm btn-outline">Restore</button>
+                            <button onclick="app.deleteBackup(${b.id})" class="btn-sm btn-danger">Del</button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            restoreBackup(id) {
+                if (!confirm("Are you sure? This will OVERWRITE your current data with this backup.")) return;
+
+                const key = `backups_${this.currentInstitute}`;
+                const backups = JSON.parse(localStorage.getItem(key) || '[]');
+                const backup = backups.find(b => b.id === id);
+
+                if (backup) {
+                    this.data = backup.data.entries;
+                    this.targets = backup.data.targets;
+                    this.save();
+                    this.render();
+
+                    // Update Target Inputs UI
+                    document.getElementById('monthlyTarget').value = this.targets.monthly;
+                    document.getElementById('yearlyTarget').value = this.targets.yearly;
+
+                    alert("Restored successfully.");
+                }
+            },
+
+            deleteBackup(id) {
+                if (!confirm("Delete this backup?")) return;
+
+                const key = `backups_${this.currentInstitute}`;
+                let backups = JSON.parse(localStorage.getItem(key) || '[]');
+                backups = backups.filter(b => b.id !== id);
+                localStorage.setItem(key, JSON.stringify(backups));
+                this.renderBackupList();
+            },
+
+            exportBackup() {
+                const payload = {
+                    instituteName: this.currentInstitute,
+                    entries: this.data,
+                    targets: this.targets
+                };
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload));
+                const anchor = document.createElement('a');
+                anchor.setAttribute("href", dataStr);
+                anchor.setAttribute("download", `${this.currentInstitute}_backup.json`);
+                document.body.appendChild(anchor);
+                anchor.click();
+                anchor.remove();
+            },
+
+            importBackup(input) {
+                const file = input.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const json = JSON.parse(e.target.result);
+                        // Check if it's new structure or old
+                        if (json.entries && json.instituteName) {
+                            // Smart logic: import into CURRENT institute or create NEW? 
+                            // Requirements "Backup / Import / Export must work per institute". 
+                            // Let's load it into *current* active institute to keep it simple, or warn.
+                            if (confirm(`Import data into current institute "${this.currentInstitute}"? This will overwrite existing data.`)) {
+                                this.data = json.entries;
+                                this.targets = json.targets || { monthly: 0, yearly: 0 };
+                                this.save();
+                                this.render();
+
+                                // Update UI inputs
+                                document.getElementById('monthlyTarget').value = this.targets.monthly;
+                                document.getElementById('yearlyTarget').value = this.targets.yearly;
+
+                                alert('Backup restored successfully!');
+                            }
+                        } else if (Array.isArray(json)) {
+                            // Legacy backup fallback
+                            if (confirm(`Import legacy data into "${this.currentInstitute}"?`)) {
+                                this.data = json;
+                                this.save();
+                                this.render();
+                                alert('Legacy backup restored!');
+                            }
+                        }
+                    } catch (err) {
+                        alert('Invalid JSON file');
+                    }
+                };
+                reader.readAsText(file);
+                input.value = '';
+            },
+
+            exportExcel() {
+                this.closeExportModal();
+                if (this.data.length === 0) {
+                    alert("No data to export");
+                    return;
+                }
+
+                const dataSheetRows = this.data.map(item => ({
+                    "Date": item.date,
+                    "Work Type": item.type,
+                    "File Name": item.fileName,
+                    "Quantity": item.qty,
+                    "Rate": item.rate,
+                    "Amount": item.amount,
+                    "Month": item.month,
+                    "Remarks": item.remarks
+                }));
+
+                const worksheet = XLSX.utils.json_to_sheet(dataSheetRows);
+
+                const summaryData = {};
+                this.data.forEach(d => {
+                    if (!summaryData[d.month]) {
+                        summaryData[d.month] = { Month: d.month, Total: 0 };
+                    }
+                    if (!summaryData[d.month][d.type]) summaryData[d.month][d.type] = 0;
+                    summaryData[d.month][d.type] += d.amount;
+                    summaryData[d.month].Total += d.amount;
+                });
+
+                const summaryRows = Object.values(summaryData).sort((a, b) => b.Month.localeCompare(a.Month));
+                const summarySheet = XLSX.utils.json_to_sheet(summaryRows);
+
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "Records");
+                XLSX.utils.book_append_sheet(workbook, summarySheet, "Monthly Summary");
+
+                XLSX.writeFile(workbook, `${this.currentInstitute}_Work_Tracker.xlsx`);
+            },
+
+            // ===== EXPORT OPTIONS MODAL =====
+            showExportOptions() {
+                document.getElementById('exportModalOverlay').classList.add('open');
+            },
+
+            closeExportModal() {
+                document.getElementById('exportModalOverlay').classList.remove('open');
+            },
+
+            // ===== SELECTION MODE =====
+            enterSelectionMode() {
+                this.closeExportModal();
+                this.selectionMode = true;
+                const table = document.getElementById('recordsTable');
+                table.classList.add('selection-active');
+                document.getElementById('selectionToolbar').classList.add('active');
+                document.getElementById('selectAllCheckbox').checked = false;
+                this.updateSelectionCount();
+                // Scroll to records table
+                table.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            },
+
+            exitSelectionMode() {
+                this.selectionMode = false;
+                const table = document.getElementById('recordsTable');
+                table.classList.remove('selection-active');
+                document.getElementById('selectionToolbar').classList.remove('active');
+                document.querySelectorAll('.row-checkbox').forEach(cb => {
+                    cb.checked = false;
+                    cb.closest('tr').classList.remove('selected-row');
+                });
+                document.getElementById('selectAllCheckbox').checked = false;
+            },
+
+            toggleSelectAll() {
+                const selectAll = document.getElementById('selectAllCheckbox').checked;
+                document.querySelectorAll('.row-checkbox').forEach(cb => {
+                    cb.checked = selectAll;
+                    if (selectAll) {
+                        cb.closest('tr').classList.add('selected-row');
+                    } else {
+                        cb.closest('tr').classList.remove('selected-row');
+                    }
+                });
+                this.updateSelectionCount();
+            },
+
+            onRowCheckChange(checkbox) {
+                const tr = checkbox.closest('tr');
+                if (checkbox.checked) {
+                    tr.classList.add('selected-row');
+                } else {
+                    tr.classList.remove('selected-row');
+                }
+                const allCheckboxes = document.querySelectorAll('.row-checkbox');
+                const allChecked = [...allCheckboxes].every(cb => cb.checked);
+                document.getElementById('selectAllCheckbox').checked = allChecked;
+                this.updateSelectionCount();
+            },
+
+            updateSelectionCount() {
+                const count = document.querySelectorAll('.row-checkbox:checked').length;
+                document.getElementById('selectionCount').innerHTML = `<strong>${count}</strong> of <strong>${this.data.length}</strong> entries selected`;
+            },
+
+            getSelectedEntries() {
+                const checkedIds = [...document.querySelectorAll('.row-checkbox:checked')].map(cb => parseInt(cb.dataset.id));
+                return this.data.filter(entry => checkedIds.includes(entry.id));
+            },
+
+            exportSelectedExcel() {
+                const selected = this.getSelectedEntries();
+                if (selected.length === 0) {
+                    alert("Please select at least one entry to export.");
+                    return;
+                }
+
+                const dataSheetRows = selected.map(item => ({
+                    "Date": item.date,
+                    "Work Type": item.type,
+                    "File Name": item.fileName,
+                    "Quantity": item.qty,
+                    "Rate": item.rate,
+                    "Amount": item.amount,
+                    "Month": item.month,
+                    "Remarks": item.remarks
+                }));
+
+                const worksheet = XLSX.utils.json_to_sheet(dataSheetRows);
+
+                const summaryData = {};
+                selected.forEach(d => {
+                    if (!summaryData[d.month]) {
+                        summaryData[d.month] = { Month: d.month, Total: 0 };
+                    }
+                    if (!summaryData[d.month][d.type]) summaryData[d.month][d.type] = 0;
+                    summaryData[d.month][d.type] += d.amount;
+                    summaryData[d.month].Total += d.amount;
+                });
+
+                const summaryRows = Object.values(summaryData).sort((a, b) => b.Month.localeCompare(a.Month));
+                const summarySheet = XLSX.utils.json_to_sheet(summaryRows);
+
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "Records");
+                XLSX.utils.book_append_sheet(workbook, summarySheet, "Monthly Summary");
+
+                XLSX.writeFile(workbook, `${this.currentInstitute}_Selected_Work_Tracker.xlsx`);
+
+                this.exitSelectionMode();
+                alert(`Successfully exported ${selected.length} entries!`);
+            },
+
+            // ===== SNAPSHOT OF SELECTED ENTRIES =====
+            async takeSnapshot() {
+                const selected = this.getSelectedEntries();
+                if (selected.length === 0) {
+                    alert("Please select at least one entry to take a snapshot.");
+                    return;
+                }
+
+                const summary = {
+                    pptQty: 0, pptAmount: 0,
+                    testQQty: 0, testQAmount: 0,
+                    testQWordQty: 0, testQWordAmount: 0,
+                    studyMatQty: 0, studyMatAmount: 0,
+                    totalEntries: selected.length,
+                    grandTotal: 0
+                };
+
+                selected.forEach(e => {
+                    summary.grandTotal += e.amount;
+                    switch (e.type) {
+                        case 'PPT':
+                            summary.pptQty += e.qty;
+                            summary.pptAmount += e.amount;
+                            break;
+                        case 'Test Question':
+                            summary.testQQty += e.qty;
+                            summary.testQAmount += e.amount;
+                            break;
+                        case 'Test Question Word':
+                            summary.testQWordQty += e.qty;
+                            summary.testQWordAmount += e.amount;
+                            break;
+                        case 'Study Material':
+                            summary.studyMatQty += e.qty;
+                            summary.studyMatAmount += e.amount;
+                            break;
+                    }
+                });
+
+                const dates = selected.map(e => e.date).sort();
+                const dateRange = dates.length === 1 ? dates[0] : `${dates[0]} to ${dates[dates.length - 1]}`;
+
+                const snapshotCard = document.getElementById('snapshotCard');
+                snapshotCard.innerHTML = `
+                    <div class="snapshot-header">
+                        <h2>${this.currentInstitute}</h2>
+                        <p>Work Summary Report</p>
+                        <p style="font-size: 0.85rem; color: #2563eb; font-weight: 600;">${dateRange}</p>
+                    </div>
+                    <div class="snapshot-stats">
+                        <div class="snapshot-stat">
+                            <div class="ss-label">PPT</div>
+                            <div class="ss-value">₹${summary.pptAmount.toFixed(2)}</div>
+                            <div class="ss-sub">${summary.pptQty} slides</div>
+                        </div>
+                        <div class="snapshot-stat">
+                            <div class="ss-label">Test Questions</div>
+                            <div class="ss-value">₹${summary.testQAmount.toFixed(2)}</div>
+                            <div class="ss-sub">${summary.testQQty} questions</div>
+                        </div>
+                        <div class="snapshot-stat">
+                            <div class="ss-label">Test Q (Word)</div>
+                            <div class="ss-value">₹${summary.testQWordAmount.toFixed(2)}</div>
+                            <div class="ss-sub">${summary.testQWordQty} questions</div>
+                        </div>
+                        <div class="snapshot-stat">
+                            <div class="ss-label">Study Material</div>
+                            <div class="ss-value">₹${summary.studyMatAmount.toFixed(2)}</div>
+                            <div class="ss-sub">${summary.studyMatQty} pages</div>
+                        </div>
+                    </div>
+                    <div class="snapshot-total">
+                        <div class="st-label">Grand Total (${summary.totalEntries} entries)</div>
+                        <div class="st-value">₹${summary.grandTotal.toFixed(2)}</div>
+                    </div>
+                    <div class="snapshot-footer">
+                        Generated on ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} • Institute Work Tracker
+                    </div>
+                `;
+
+                const container = document.getElementById('snapshotContainer');
+                container.style.left = '0';
+                container.style.top = '0';
+                container.style.zIndex = '-1';
+                container.style.opacity = '1';
+
+                try {
+                    const canvas = await html2canvas(snapshotCard, {
+                        scale: 2,
+                        backgroundColor: '#ffffff',
+                        logging: false,
+                        useCORS: true
+                    });
+
+                    const link = document.createElement('a');
+                    const today = new Date().toISOString().split('T')[0];
+                    link.download = `summary_snapshot_${today}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                } catch (err) {
+                    console.error('Snapshot error:', err);
+                    alert('Failed to generate snapshot. Please try again.');
+                } finally {
+                    container.style.left = '-9999px';
+                }
+            }
+        };
+
+        app.init();
+    </script>
+
+    <!-- Edit Entry Modal (Enhanced - all fields) -->
+    <div class="edit-modal-overlay" id="editModalOverlay" onclick="if(event.target===this) app.closeEditModal()">
+        <div class="edit-modal" style="max-width: 520px;">
+            <h3>✏️ Edit Entry</h3>
+            <input type="hidden" id="editEntryId">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="editDate">
+                </div>
+                <div class="form-group">
+                    <label>Work Type</label>
+                    <select id="editWorkType">
+                        <option value="PPT">PPT</option>
+                        <option value="Test Question">Test Question</option>
+                        <option value="Test Question Word">Test Question Word</option>
+                        <option value="Study Material">Study Material</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group" style="margin-top: 1rem;">
+                <label>File Name / Details</label>
+                <input type="text" id="editFileName" placeholder="Entry name">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="editQty" min="0.01" step="0.01" oninput="app.calcEditAmount()">
+                </div>
+                <div class="form-group">
+                    <label>Rate (₹)</label>
+                    <input type="number" id="editRate" min="0" step="0.01" oninput="app.calcEditAmount()">
+                </div>
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" id="editAmount" readonly style="background: var(--bg); cursor: not-allowed;">
+                </div>
+            </div>
+            <div class="form-group" style="margin-top: 1rem;">
+                <label>Remarks</label>
+                <input type="text" id="editRemarks" placeholder="Optional notes...">
+            </div>
+            <div class="edit-modal-actions">
+                <button class="btn-outline btn-sm" onclick="app.closeEditModal()">Cancel</button>
+                <button class="btn-primary btn-sm" onclick="app.saveEdit()">💾 Save Changes</button>
+            </div>
+        </div>
+    </div>
+    <!-- Pricing Config Modal -->
+    <div class="edit-modal-overlay" id="pricingModalOverlay" onclick="if(event.target===this) app.closePricingModal()">
+        <div class="edit-modal">
+            <h3 style="display: flex; align-items: center; gap: 0.5rem;"><span class="material-symbols-rounded">currency_rupee</span> Institute Pricing</h3>
+            <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1rem;">Set custom pricing for <span id="pricingInstName" style="font-weight: 600;"></span></p>
+            <div class="form-group">
+                <label>PPT (₹)</label>
+                <input type="number" id="pricePPT" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+                <label>Test Question (₹)</label>
+                <input type="number" id="priceTQ" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+                <label>Test Question Word (₹)</label>
+                <input type="number" id="priceTQW" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+                <label>Study Material (₹)</label>
+                <input type="number" id="priceSM" min="0" step="0.01">
+            </div>
+            <div class="edit-modal-actions">
+                <button class="btn-outline btn-sm" onclick="app.closePricingModal()">Cancel</button>
+                <button class="btn-primary btn-sm" onclick="app.savePricing()">💾 Save Pricing</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Options Modal -->
+    <div class="export-modal-overlay" id="exportModalOverlay" onclick="if(event.target===this) app.closeExportModal()">
+        <div class="export-modal-box">
+            <h3>📊 Export to Excel</h3>
+            <p>Choose how you want to export your entries:</p>
+            <div class="export-options">
+                <button class="export-option-btn" onclick="app.exportExcel()">
+                    <div class="eo-icon">📋</div>
+                    <div class="eo-text">
+                        <strong>Export All Entries</strong>
+                        <span>Export all records for this institute</span>
+                    </div>
+                </button>
+                <button class="export-option-btn" onclick="app.enterSelectionMode()">
+                    <div class="eo-icon">☑️</div>
+                    <div class="eo-text">
+                        <strong>Select Entries Manually</strong>
+                        <span>Pick specific entries to export</span>
+                    </div>
+                </button>
+            </div>
+            <div class="export-modal-cancel">
+                <button onclick="app.closeExportModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Snapshot Preview (rendered off-screen for html2canvas) -->
+    <div class="snapshot-container" id="snapshotContainer">
+        <div class="snapshot-card" id="snapshotCard">
+            <!-- Dynamically populated -->
+        </div>
+    </div>
+</body>
+
+</html>

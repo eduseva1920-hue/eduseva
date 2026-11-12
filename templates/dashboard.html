@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}EduSeva Dashboard — Home{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}Home{% endblock %}
+
+{% block content %}
+<div class="dashboard-heading fade-in container">
+    <h1>Welcome to EduSeva Personal</h1>
+    <p class="dashboard-subtitle">Your 5 cloud-ready tools — Table to MCQ, Study Material Engine, Money Tracker, Telegram MCQ Bot, and Batch PDF Processor.</p>
+</div>
+
+<!-- Tool Cards -->
+<div class="tools-grid container">
+
+    <!-- Card 1: Table to MCQ -->
+    <a href="/mcq/" class="tool-card fade-in fade-in-delay-1 card"
+        style="--card-gradient: linear-gradient(135deg, #4f46e5, #7c3aed)" draggable="false">
+        <div class="tool-card-header">
+            <div class="tool-card-icon mcq">
+                <span class="material-symbols-rounded card-ms-icon"
+                    style="font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 40;font-size:26px;">quiz</span>
+            </div>
+            <div>
+                <div class="tool-card-title">Table to MCQ</div>
+                <div class="tool-card-desc">Text / AI → Word Document</div>
+            </div>
+        </div>
+        <div class="tool-card-body">
+            Convert raw MCQ text, JSON, or .docx files into formatted Word tables, shuffle, merge, organize, or split into multi-part ZIPs.
+        </div>
+        <div class="tool-card-footer">
+            <span class="tool-card-tag">
+                <span class="material-symbols-rounded"
+                    style="font-size:12px;vertical-align:-3px;margin-right:3px;">description</span>
+                .docx output
+            </span>
+            <div class="tool-card-arrow">
+                <span class="material-symbols-rounded" style="font-size:16px;">arrow_forward</span>
+            </div>
+        </div>
+    </a>
+
+    <!-- Card 2: Study Material Engine -->
+    <a href="/study-material/" class="tool-card fade-in fade-in-delay-2 card"
+        style="--card-gradient: linear-gradient(135deg, #0891b2, #06b6d4)" draggable="false">
+        <div class="tool-card-header">
+            <div class="tool-card-icon ppt" style="background: linear-gradient(135deg, #cffafe, #a5f3fc);">
+                <span class="material-symbols-rounded card-ms-icon"
+                    style="font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 40;font-size:26px;color:#0891b2;">menu_book</span>
+            </div>
+            <div>
+                <div class="tool-card-title">Study Material Engine</div>
+                <div class="tool-card-desc">PDF → Formatted HTML Notes</div>
+            </div>
+        </div>
+        <div class="tool-card-body">
+            Convert PDF files or pasted HTML blocks into formatted two-column print-ready study notes with Gemini API keys saved in your browser.
+        </div>
+        <div class="tool-card-footer">
+            <span class="tool-card-tag">
+                <span class="material-symbols-rounded"
+                    style="font-size:13px;vertical-align:-3px;margin-right:3px;">auto_awesome</span>
+                Browser Gemini AI
+            </span>
+            <div class="tool-card-arrow">
+                <span class="material-symbols-rounded" style="font-size:16px;">arrow_forward</span>
+            </div>
+        </div>
+    </a>
+
+    <!-- Card 3: Money Tracker -->
+    <a href="/tracker/" class="tool-card fade-in fade-in-delay-3"
+        style="--card-gradient: linear-gradient(135deg, #16a34a, #4ade80)" draggable="false">
+        <div class="tool-card-header">
+            <div class="tool-card-icon tracker">
+                <span class="material-symbols-rounded card-ms-icon"
+                    style="font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 40;font-size:26px;">monitoring</span>
+            </div>
+            <div>
+                <div class="tool-card-title">Money Tracker</div>
+                <div class="tool-card-desc">Work & Earnings Analytics</div>
+            </div>
+        </div>
+        <div class="tool-card-body">
+            Track work entries per institute, monitor earnings targets, and visualize analytics with Excel export and Google Drive backup/restore.
+        </div>
+        <div class="tool-card-footer">
+            <span class="tool-card-tag">
+                <span class="material-symbols-rounded"
+                    style="font-size:13px;vertical-align:-3px;margin-right:3px;">cloud_sync</span>
+                Drive + LocalStorage
+            </span>
+            <div class="tool-card-arrow">
+                <span class="material-symbols-rounded" style="font-size:16px;">arrow_forward</span>
+            </div>
+        </div>
+    </a>
+
+    <!-- Card 4: Telegram MCQ Bot -->
+    <a href="/telegram/" class="tool-card fade-in fade-in-delay-4 card"
+        style="--card-gradient: linear-gradient(135deg, #0088cc, #00b4d8)" draggable="false">
+        <div class="tool-card-header">
+            <div class="tool-card-icon ppt" style="background: linear-gradient(135deg, #e0f4ff, #b3e5fc);">
+                <span class="material-symbols-rounded card-ms-icon"
+                    style="font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 40;font-size:26px;color:#0088cc;">send</span>
+            </div>
+            <div>
+                <div class="tool-card-title">Telegram MCQ Bot</div>
+                <div class="tool-card-desc">MCQ → Telegram Quiz Polls</div>
+            </div>
+        </div>
+        <div class="tool-card-body">
+            Parse MCQs, review and approve batches, and post quiz polls to Telegram channels and groups with automated daily scheduling.
+        </div>
+        <div class="tool-card-footer">
+            <span class="tool-card-tag">
+                <span class="material-symbols-rounded"
+                    style="font-size:13px;vertical-align:-3px;margin-right:3px;">schedule_send</span>
+                APScheduler
+            </span>
+            <div class="tool-card-arrow">
+                <span class="material-symbols-rounded" style="font-size:16px;">arrow_forward</span>
+            </div>
+        </div>
+    </a>
+
+    <!-- Card 5: Batch PDF -> JSON -->
+    <a href="/batch/" class="tool-card fade-in fade-in-delay-4 card"
+        style="--card-gradient: linear-gradient(135deg, #d97706, #f59e0b)" draggable="false">
+        <div class="tool-card-header">
+            <div class="tool-card-icon ppt" style="background: linear-gradient(135deg, #fef3c7, #fde68a);">
+                <span class="material-symbols-rounded card-ms-icon"
+                    style="font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 40;font-size:26px;color:#d97706;">batch_prediction</span>
+            </div>
+            <div>
+                <div class="tool-card-title">Batch PDF → JSON</div>
+                <div class="tool-card-desc">Multi-File Gemini Extraction</div>
+            </div>
+        </div>
+        <div class="tool-card-body">
+            Upload multiple PDF, Markdown, or text files and convert them in bulk into clean MCQ JSON arrays with live SSE progress tracking.
+        </div>
+        <div class="tool-card-footer">
+            <span class="tool-card-tag">
+                <span class="material-symbols-rounded"
+                    style="font-size:13px;vertical-align:-3px;margin-right:3px;">bolt</span>
+                Gemini Batch
+            </span>
+            <div class="tool-card-arrow">
+                <span class="material-symbols-rounded" style="font-size:16px;">arrow_forward</span>
+            </div>
+        </div>
+    </a>
+
+</div>
+{% endblock %}
